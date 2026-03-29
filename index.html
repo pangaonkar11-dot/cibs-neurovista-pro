@@ -1,0 +1,1810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>CIBS NeuroVista Pro — Cognitive Battery</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #0D1B2A;
+  --teal: #1B7A6E;
+  --teal2: #24A392;
+  --teal-pale: #E4F4F1;
+  --gold: #C8923A;
+  --gold-pale: #FDF3E3;
+  --cream: #F6F1EA;
+  --white: #FFFFFF;
+  --text: #1A2332;
+  --mid: #4A5568;
+  --soft: #8896A8;
+  --success: #22864A;
+  --success-pale: #D4EDDA;
+  --warn: #C47C1A;
+  --warn-pale: #FDF0D5;
+  --danger: #C0392B;
+  --danger-pale: #FDEDEC;
+  --border: #DDD5C8;
+  --shadow: 0 4px 28px rgba(13,27,42,0.10);
+  --shadow-lg: 0 12px 48px rgba(13,27,42,0.16);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text);min-height:100vh;overflow-x:hidden;font-size:17px;line-height:1.55;}
+.serif{font-family:'DM Serif Display',Georgia,serif;}
+
+/* SCREEN SYSTEM */
+.screen{display:none;min-height:100vh;flex-direction:column;align-items:center;}
+.screen.active{display:flex;}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:16px 36px;border-radius:14px;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:17px;font-weight:600;transition:all 0.18s;letter-spacing:0.2px;text-decoration:none;}
+.btn-primary{background:var(--teal);color:#fff;}
+.btn-primary:hover{background:#166357;transform:translateY(-1px);box-shadow:var(--shadow);}
+.btn-primary:active{transform:translateY(0);}
+.btn-outline{background:transparent;color:var(--teal);border:2px solid var(--teal);}
+.btn-outline:hover{background:var(--teal-pale);}
+.btn-xl{padding:20px 44px;font-size:20px;border-radius:16px;min-width:220px;}
+.btn-block{width:100%;}
+.btn-tap{width:130px;height:130px;border-radius:50%;background:var(--teal);color:#fff;font-size:20px;font-weight:700;border:none;cursor:pointer;transition:all 0.14s;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 28px rgba(27,122,110,0.38);flex-direction:column;gap:4px;user-select:none;}
+.btn-tap:active,.btn-tap.pressed{transform:scale(0.90);background:#166357;}
+.btn-tap span{font-size:14px;font-weight:400;opacity:0.8;}
+
+/* LAYOUT */
+.wrap{width:100%;max-width:680px;padding:20px 18px;display:flex;flex-direction:column;align-items:center;flex:1;gap:16px;}
+
+/* CARD */
+.card{background:var(--white);border-radius:22px;padding:28px 24px;box-shadow:var(--shadow);width:100%;}
+
+/* TASK HEADER */
+.task-hdr{width:100%;max-width:680px;padding:16px 18px 0;display:flex;align-items:center;gap:12px;}
+.task-num{font-size:13px;color:var(--soft);font-weight:600;white-space:nowrap;min-width:60px;}
+.prog-bar{flex:1;height:7px;background:var(--border);border-radius:4px;overflow:hidden;}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--teal),var(--teal2));border-radius:4px;transition:width 0.5s ease;}
+
+/* INSTRUCTION CARD */
+.instruct-icon{width:76px;height:76px;background:var(--teal-pale);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 18px;}
+.instruct-demo{background:var(--cream);border-radius:16px;padding:20px;display:flex;align-items:center;justify-content:center;margin:16px 0;min-height:120px;}
+
+/* RECALL SYMBOLS */
+.sym-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0;}
+.sym-card{aspect-ratio:1;border-radius:14px;background:var(--cream);border:3px solid transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all 0.18s;}
+.sym-card:hover{border-color:var(--teal2);transform:scale(1.04);}
+.sym-card.selected{border-color:var(--teal);background:var(--teal-pale);box-shadow:0 0 0 3px rgba(27,122,110,0.18);}
+.sym-card.correct-sel{border-color:var(--success);background:var(--success-pale);}
+.sym-card.wrong-sel{border-color:var(--danger);background:var(--danger-pale);}
+
+/* CLOCK */
+#clock-wrap{position:relative;cursor:crosshair;display:inline-block;user-select:none;}
+#clock-wrap.done{cursor:default;}
+
+/* ORIENTATION */
+.orient-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0;}
+.orient-opt{border-radius:16px;overflow:hidden;cursor:pointer;border:4px solid transparent;transition:all 0.18s;background:var(--cream);display:flex;flex-direction:column;align-items:center;padding:16px 12px 12px;}
+.orient-opt:hover{border-color:var(--teal2);transform:scale(1.02);}
+.orient-opt.selected{border-color:var(--teal);}
+.orient-opt.correct-ans{border-color:var(--success);background:var(--success-pale);}
+.orient-opt.wrong-ans{border-color:var(--danger);background:var(--danger-pale);}
+.orient-label{font-size:13px;font-weight:500;color:var(--mid);margin-top:8px;text-align:center;}
+
+/* TRAIL */
+#trail-area{position:relative;width:100%;max-width:500px;height:340px;background:var(--cream);border-radius:20px;overflow:hidden;touch-action:none;}
+.trail-node{position:absolute;width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;cursor:pointer;transition:all 0.18s;border:3px solid transparent;transform:translate(-50%,-50%);}
+.trail-node.pending{border-color:var(--border);}
+.trail-node.active-next{border-color:var(--gold);box-shadow:0 0 0 4px rgba(200,146,58,0.28);animation:pulse-node 0.9s infinite;}
+.trail-node.done-node{border-color:var(--teal);background:var(--teal)!important;color:#fff!important;}
+.trail-node.error-node{animation:shake 0.35s;}
+@keyframes pulse-node{0%,100%{box-shadow:0 0 0 4px rgba(200,146,58,0.28);}50%{box-shadow:0 0 0 8px rgba(200,146,58,0.14);}}
+@keyframes shake{0%,100%{transform:translate(-50%,-50%) rotate(0);}25%{transform:translate(-50%,-50%) rotate(-6deg);}75%{transform:translate(-50%,-50%) rotate(6deg);}}
+#trail-svg{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;}
+
+/* SORT */
+.sort-items{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:12px 0;}
+.sort-item{width:72px;height:72px;border-radius:14px;background:var(--cream);border:3px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:all 0.18s;gap:4px;}
+.sort-item:hover{border-color:var(--teal2);transform:scale(1.06);}
+.sort-item.picked{border-color:var(--gold);background:var(--gold-pale);box-shadow:0 0 0 3px rgba(200,146,58,0.25);}
+.sort-item.placed{opacity:0.35;pointer-events:none;}
+.sort-item .item-label{font-size:11px;color:var(--mid);font-weight:500;}
+.sort-bins{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px;}
+.sort-bin{min-height:100px;border:3px dashed var(--border);border-radius:16px;display:flex;flex-direction:column;align-items:center;padding:12px;gap:4px;cursor:pointer;transition:all 0.18s;}
+.sort-bin:hover{border-color:var(--teal);background:var(--teal-pale);}
+.sort-bin.over{border-color:var(--teal);background:var(--teal-pale);}
+.sort-bin .bin-icon{font-size:28px;}
+.sort-bin .bin-label{font-size:13px;font-weight:600;color:var(--mid);}
+.sort-bin .bin-count{font-size:12px;color:var(--soft);}
+
+/* JUDGEMENT */
+.judge-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0;}
+.judge-opt{border-radius:16px;overflow:hidden;cursor:pointer;border:4px solid transparent;transition:all 0.18s;}
+.judge-opt:hover{border-color:var(--teal2);transform:scale(1.02);}
+.judge-opt.selected{border-color:var(--teal);}
+.judge-opt.correct-j{border-color:var(--success);}
+.judge-opt.wrong-j{border-color:var(--danger);}
+
+/* RESULTS */
+.domain-row{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+.domain-label{width:115px;font-size:13px;color:var(--mid);text-align:right;flex-shrink:0;font-weight:500;}
+.domain-bar-wrap{flex:1;height:18px;background:var(--border);border-radius:9px;overflow:hidden;}
+.domain-bar-fill{height:100%;border-radius:9px;transition:width 1s ease;min-width:4px;}
+.domain-val{width:34px;font-size:13px;font-weight:700;color:var(--text);flex-shrink:0;}
+.sev-badge{display:inline-block;padding:11px 22px;border-radius:12px;font-size:17px;font-weight:700;text-align:center;}
+.sev-normal{background:#D1FAE5;color:#065F46;}
+.sev-mild{background:#FEF9C3;color:#713F12;}
+.sev-moderate{background:#FFEDD5;color:#9A3412;}
+.sev-severe{background:#FEE2E2;color:#7F1D1D;}
+
+/* WELCOME */
+#screen-welcome{background:var(--navy);justify-content:center;}
+
+/* FEEDBACK TOAST */
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%) translateY(-80px);background:var(--text);color:#fff;padding:12px 24px;border-radius:12px;font-size:15px;font-weight:500;transition:transform 0.3s;z-index:999;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px);}to{opacity:1;transform:translateY(0);}}
+.fade-up{animation:fadeUp 0.38s ease forwards;}
+@keyframes pop{0%{transform:scale(0.85);}70%{transform:scale(1.06);}100%{transform:scale(1);}}
+.pop{animation:pop 0.3s ease forwards;}
+@keyframes shimmer{0%,100%{opacity:1;}50%{opacity:0.6;}}
+
+/* RESPONSIVE */
+@media(max-width:480px){
+  .btn-xl{padding:17px 30px;font-size:18px;}
+  .card{padding:22px 16px;}
+  .btn-tap{width:115px;height:115px;font-size:18px;}
+  .trail-node{width:52px;height:52px;font-size:18px;}
+  .sym-grid{gap:8px;}
+  .orient-opt{padding:12px 8px 10px;}
+}
+
+/* PRINT */
+@media print{
+  .no-print{display:none!important;}
+  .screen.active{display:block!important;min-height:auto;}
+  .card{box-shadow:none;border:1px solid #ccc;}
+}
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- ============================================================
+     SCREEN: WELCOME
+     ============================================================ -->
+<div id="screen-welcome" class="screen active">
+  <div class="wrap fade-up" style="justify-content:center;gap:28px;text-align:center;max-width:480px;padding:40px 24px;">
+    <div>
+      <div style="display:inline-flex;align-items:center;gap:14px;margin-bottom:6px;">
+        <div style="width:58px;height:58px;border-radius:15px;background:var(--teal);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+            <circle cx="16" cy="11" r="5.5" stroke="white" stroke-width="2"/>
+            <path d="M7 27c0-5 4-9 9-9s9 4 9 9" stroke="white" stroke-width="2" stroke-linecap="round" fill="none"/>
+            <path d="M22 5L24 5M23 4V6" stroke="#C8923A" stroke-width="1.8" stroke-linecap="round"/>
+            <circle cx="26" cy="7" r="1.2" fill="#C8923A"/>
+          </svg>
+        </div>
+        <div style="text-align:left;">
+          <div style="font-size:11px;letter-spacing:2.5px;color:rgba(255,255,255,0.4);text-transform:uppercase;margin-bottom:2px;">CIBS · Nagpur</div>
+          <div class="serif" style="font-size:24px;color:white;line-height:1.1;">NeuroVista Pro</div>
+        </div>
+      </div>
+      <div style="width:56px;height:2px;background:var(--gold);margin:22px auto;"></div>
+      <h1 class="serif" style="font-size:clamp(28px,7vw,46px);color:white;line-height:1.2;font-weight:400;margin-bottom:14px;">
+        Cognitive<br>Assessment Battery
+      </h1>
+      <p style="color:rgba(255,255,255,0.5);font-size:16px;max-width:340px;margin:0 auto 36px;line-height:1.7;">
+        Module 1 · Non-Verbal Cognitive Screen<br>Central Institute of Behavioural Sciences
+      </p>
+      <button class="btn btn-xl" style="background:var(--gold);color:white;min-width:240px;" onclick="showScreen('register')">
+        Begin Assessment
+      </button>
+      <p style="margin-top:18px;color:rgba(255,255,255,0.28);font-size:13px;">
+        v1.0 · 8 Tasks · ≈ 15–20 minutes
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     SCREEN: REGISTER
+     ============================================================ -->
+<div id="screen-register" class="screen">
+  <div class="wrap fade-up" style="padding-top:36px;">
+    <div style="text-align:center;width:100%;">
+      <h2 class="serif" style="font-size:27px;">Patient Registration</h2>
+      <p style="color:var(--soft);margin-top:6px;">Please fill in details before the assessment begins</p>
+    </div>
+    <div class="card" style="display:flex;flex-direction:column;gap:18px;">
+      <div>
+        <label style="display:block;font-size:13px;font-weight:600;color:var(--mid);margin-bottom:5px;">Patient Full Name</label>
+        <input id="r-name" type="text" placeholder="Full name" class="inp">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+        <div>
+          <label style="display:block;font-size:13px;font-weight:600;color:var(--mid);margin-bottom:5px;">Patient ID</label>
+          <input id="r-id" type="text" placeholder="Auto if blank" class="inp">
+        </div>
+        <div>
+          <label style="display:block;font-size:13px;font-weight:600;color:var(--mid);margin-bottom:5px;">Age (years)</label>
+          <input id="r-age" type="number" placeholder="e.g. 72" min="40" max="110" class="inp">
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+        <div>
+          <label style="display:block;font-size:13px;font-weight:600;color:var(--mid);margin-bottom:5px;">Gender</label>
+          <select id="r-gender" class="inp">
+            <option value="">Select</option>
+            <option>Male</option><option>Female</option><option>Other</option>
+          </select>
+        </div>
+        <div>
+          <label style="display:block;font-size:13px;font-weight:600;color:var(--mid);margin-bottom:5px;">Education</label>
+          <select id="r-edu" class="inp">
+            <option value="">Select</option>
+            <option>No formal education</option>
+            <option>Primary (1–5 yrs)</option>
+            <option>Secondary (6–12 yrs)</option>
+            <option>Graduate &amp; above</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label style="display:block;font-size:13px;font-weight:600;color:var(--mid);margin-bottom:5px;">Dominant Hand</label>
+        <div style="display:flex;gap:12px;">
+          <button onclick="setHand(this,'Right')" data-hand class="btn btn-outline" style="flex:1;padding:12px;">Right</button>
+          <button onclick="setHand(this,'Left')" data-hand class="btn btn-outline" style="flex:1;padding:12px;">Left</button>
+          <button onclick="setHand(this,'Both')" data-hand class="btn btn-outline" style="flex:1;padding:12px;">Both</button>
+        </div>
+      </div>
+      <div>
+        <label style="display:block;font-size:13px;font-weight:600;color:var(--mid);margin-bottom:5px;">Assessor Name</label>
+        <input id="r-assessor" type="text" placeholder="Clinician / assessor name" class="inp">
+      </div>
+      <button class="btn btn-primary btn-xl btn-block" onclick="startAssessment()" style="margin-top:6px;">
+        Start Assessment →
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     TASK 1: ATTENTION VIGILANCE
+     ============================================================ -->
+<div id="screen-t1" class="screen">
+  <div class="task-hdr"><span class="task-num" id="t1-num">Task 1 / 8</span><div class="prog-bar"><div class="prog-fill" id="t1-prog" style="width:12.5%"></div></div></div>
+  <div class="wrap">
+    <!-- Instruction phase -->
+    <div id="t1-instruct" class="card fade-up" style="text-align:center;">
+      <div class="instruct-icon">
+        <svg width="36" height="36" viewBox="0 0 36 36" fill="none"><circle cx="18" cy="18" r="10" stroke="var(--teal)" stroke-width="2.5"/><circle cx="18" cy="18" r="4" fill="var(--teal)"/><path d="M18 4V8M18 28V32M4 18H8M28 18H32" stroke="var(--teal)" stroke-width="2" stroke-linecap="round"/></svg>
+      </div>
+      <h2 class="serif" style="font-size:26px;margin-bottom:10px;">Attention Test</h2>
+      <p style="color:var(--mid);font-size:17px;margin-bottom:18px;">Watch carefully. When you see this shape appear — tap the big button below.</p>
+      <div class="instruct-demo" id="t1-target-show"></div>
+      <p style="color:var(--soft);font-size:14px;margin-bottom:22px;">Only tap when you see <strong>exactly this shape</strong>. Ignore all other shapes.</p>
+      <button class="btn btn-primary btn-xl btn-block" onclick="startT1()">I Understand — Start</button>
+    </div>
+    <!-- Task phase -->
+    <div id="t1-task" style="display:none;flex-direction:column;align-items:center;gap:24px;width:100%;">
+      <div style="text-align:center;">
+        <p style="color:var(--soft);font-size:14px;" id="t1-trial-count">Trial 1 of 15</p>
+        <p style="color:var(--mid);font-size:16px;margin-top:4px;">Tap when you see the target shape</p>
+      </div>
+      <div id="t1-shape-box" style="width:160px;height:160px;display:flex;align-items:center;justify-content:center;background:var(--white);border-radius:24px;box-shadow:var(--shadow);"></div>
+      <button id="t1-tap-btn" class="btn-tap" ontouchstart="handleT1(event)" onclick="handleT1(event)">
+        TAP!<span>I see it</span>
+      </button>
+      <div id="t1-feedback" style="height:24px;font-size:15px;font-weight:600;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     TASK 2: IMMEDIATE SYMBOL RECALL — STUDY
+     ============================================================ -->
+<div id="screen-t2" class="screen">
+  <div class="task-hdr"><span class="task-num">Task 2 / 8</span><div class="prog-bar"><div class="prog-fill" style="width:25%"></div></div></div>
+  <div class="wrap">
+    <div id="t2-instruct" class="card fade-up" style="text-align:center;">
+      <div class="instruct-icon">
+        <svg width="36" height="36" viewBox="0 0 36 36" fill="none"><rect x="6" y="6" width="24" height="24" rx="4" stroke="var(--teal)" stroke-width="2.5"/><path d="M12 18h12M18 12v12" stroke="var(--teal)" stroke-width="2" stroke-linecap="round"/></svg>
+      </div>
+      <h2 class="serif" style="font-size:26px;margin-bottom:10px;">Memory Test — Part A</h2>
+      <p style="color:var(--mid);font-size:17px;margin-bottom:18px;">You will see <strong>4 shapes</strong> for 6 seconds. Try to remember them all.</p>
+      <div class="instruct-demo" style="flex-direction:column;gap:12px;">
+        <div style="display:flex;gap:16px;justify-content:center;">
+          <div class="sym-card" style="width:64px;height:64px;border-color:var(--teal-pale);cursor:default;" id="t2-demo0"></div>
+          <div class="sym-card" style="width:64px;height:64px;border-color:var(--teal-pale);cursor:default;" id="t2-demo1"></div>
+          <div class="sym-card" style="width:64px;height:64px;border-color:var(--teal-pale);cursor:default;" id="t2-demo2"></div>
+          <div class="sym-card" style="width:64px;height:64px;border-color:var(--teal-pale);cursor:default;" id="t2-demo3"></div>
+        </div>
+        <p style="color:var(--soft);font-size:13px;">After 6 seconds, they will disappear. Then you will be asked to find them.</p>
+      </div>
+      <button class="btn btn-primary btn-xl btn-block" style="margin-top:22px;" onclick="startT2Study()">Show me the shapes</button>
+    </div>
+    <!-- Study phase -->
+    <div id="t2-study" style="display:none;flex-direction:column;align-items:center;gap:20px;width:100%;">
+      <div class="card" style="text-align:center;">
+        <h3 class="serif" style="font-size:22px;margin-bottom:6px;">Remember these shapes</h3>
+        <p style="color:var(--soft);font-size:14px;margin-bottom:16px;" id="t2-countdown">Disappearing in 6s…</p>
+        <div class="sym-grid" id="t2-study-grid" style="grid-template-columns:repeat(2,1fr);gap:16px;max-width:280px;margin:0 auto;"></div>
+      </div>
+    </div>
+    <!-- Test phase -->
+    <div id="t2-test" style="display:none;flex-direction:column;align-items:center;gap:16px;width:100%;">
+      <div class="card" style="text-align:center;">
+        <h3 class="serif" style="font-size:22px;margin-bottom:6px;">Which 4 shapes did you see?</h3>
+        <p style="color:var(--mid);font-size:15px;margin-bottom:16px;">Tap the 4 shapes you remember.</p>
+        <div class="sym-grid" id="t2-test-grid"></div>
+        <div id="t2-sel-count" style="font-size:14px;color:var(--soft);margin-bottom:14px;">0 of 4 selected</div>
+        <button id="t2-confirm" class="btn btn-primary btn-block" style="display:none;" onclick="confirmT2()">Confirm Selection</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     TASK 3: VISUOSPATIAL — CLOCK DRAWING
+     ============================================================ -->
+<div id="screen-t3" class="screen">
+  <div class="task-hdr"><span class="task-num">Task 3 / 8</span><div class="prog-bar"><div class="prog-fill" style="width:37.5%"></div></div></div>
+  <div class="wrap">
+    <div id="t3-instruct" class="card fade-up" style="text-align:center;">
+      <div class="instruct-icon">
+        <svg width="36" height="36" viewBox="0 0 36 36" fill="none"><circle cx="18" cy="18" r="13" stroke="var(--teal)" stroke-width="2.5"/><path d="M18 8v10l6 4" stroke="var(--teal)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <h2 class="serif" style="font-size:26px;margin-bottom:10px;">Clock Drawing Test</h2>
+      <p style="color:var(--mid);font-size:17px;margin-bottom:6px;">You will see a clock face. A time will be shown above it.</p>
+      <p style="color:var(--mid);font-size:17px;margin-bottom:18px;">Tap the clock to place the <strong>hour hand</strong>, then tap again for the <strong>minute hand</strong>.</p>
+      <div class="instruct-demo" style="flex-direction:column;gap:8px;">
+        <div style="background:var(--teal-pale);border-radius:10px;padding:10px 18px;display:inline-block;">
+          <span style="font-size:28px;font-weight:300;color:var(--teal);letter-spacing:3px;">10 : 10</span>
+        </div>
+        <p style="font-size:13px;color:var(--soft);">← The target time will look like this</p>
+      </div>
+      <button class="btn btn-primary btn-xl btn-block" style="margin-top:22px;" onclick="startT3()">I Understand — Start</button>
+    </div>
+    <!-- Task phase -->
+    <div id="t3-task" style="display:none;flex-direction:column;align-items:center;gap:16px;width:100%;">
+      <div class="card" style="text-align:center;">
+        <p style="color:var(--soft);font-size:14px;margin-bottom:6px;" id="t3-step-msg">Step 1 of 2: Tap where the HOUR hand should point</p>
+        <div style="background:var(--teal-pale);border-radius:10px;padding:8px 20px;display:inline-block;margin-bottom:16px;">
+          <span id="t3-time-display" style="font-size:32px;font-weight:300;color:var(--teal);letter-spacing:4px;"></span>
+        </div>
+        <div style="display:flex;justify-content:center;">
+          <div id="clock-wrap">
+            <svg id="clock-svg" width="280" height="280" viewBox="0 0 280 280"></svg>
+          </div>
+        </div>
+        <div id="t3-done-wrap" style="margin-top:16px;display:none;">
+          <button class="btn btn-primary btn-xl" onclick="finishT3()">Done ✓</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     TASK 4: ORIENTATION
+     ============================================================ -->
+<div id="screen-t4" class="screen">
+  <div class="task-hdr"><span class="task-num">Task 4 / 8</span><div class="prog-bar"><div class="prog-fill" style="width:50%"></div></div></div>
+  <div class="wrap">
+    <div id="t4-instruct" class="card fade-up" style="text-align:center;">
+      <div class="instruct-icon">
+        <svg width="36" height="36" viewBox="0 0 36 36" fill="none"><path d="M18 4C10.3 4 4 10.3 4 18s6.3 14 14 14 14-6.3 14-14S25.7 4 18 4z" stroke="var(--teal)" stroke-width="2.5"/><path d="M18 12v6l4 4" stroke="var(--teal)" stroke-width="2" stroke-linecap="round"/><path d="M8 18h2M26 18h2M18 8v2M18 26v2" stroke="var(--teal)" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </div>
+      <h2 class="serif" style="font-size:26px;margin-bottom:10px;">Orientation Test</h2>
+      <p style="color:var(--mid);font-size:17px;margin-bottom:18px;">You will see 4 pictures for each question. Tap the picture that matches the correct answer.</p>
+      <div class="instruct-demo">
+        <div style="color:var(--mid);font-size:15px;line-height:1.8;">
+          4 questions · Select 1 picture per question<br>
+          <span style="color:var(--soft);font-size:14px;">There is no time limit for this test</span>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-xl btn-block" style="margin-top:22px;" onclick="startT4()">Start Test</button>
+    </div>
+    <!-- Questions -->
+    <div id="t4-questions" style="display:none;flex-direction:column;gap:16px;width:100%;">
+      <div class="card">
+        <p id="t4-q-num" style="font-size:13px;color:var(--soft);font-weight:600;margin-bottom:6px;">Question 1 of 4</p>
+        <h3 id="t4-q-icon" style="font-size:36px;text-align:center;margin-bottom:4px;"></h3>
+        <p id="t4-q-hint" style="font-size:15px;color:var(--mid);text-align:center;margin-bottom:12px;"></p>
+        <div class="orient-grid" id="t4-options"></div>
+        <div id="t4-next-wrap" style="margin-top:12px;display:none;text-align:center;">
+          <button class="btn btn-primary" onclick="nextT4()">Next →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     TASK 5: TRAIL MAKING
+     ============================================================ -->
+<div id="screen-t5" class="screen">
+  <div class="task-hdr"><span class="task-num">Task 5 / 8</span><div class="prog-bar"><div class="prog-fill" style="width:62.5%"></div></div></div>
+  <div class="wrap">
+    <div id="t5-instruct" class="card fade-up" style="text-align:center;">
+      <div class="instruct-icon">
+        <svg width="36" height="36" viewBox="0 0 36 36" fill="none"><circle cx="10" cy="10" r="5" stroke="var(--teal)" stroke-width="2"/><circle cx="26" cy="18" r="5" stroke="var(--gold)" stroke-width="2"/><circle cx="10" cy="28" r="5" stroke="var(--teal)" stroke-width="2"/><path d="M15 10 L21 14M21 22 L15 26" stroke="var(--soft)" stroke-width="1.5" stroke-dasharray="3 2"/></svg>
+      </div>
+      <h2 class="serif" style="font-size:26px;margin-bottom:10px;">Trail Making Test</h2>
+      <p style="color:var(--mid);font-size:17px;margin-bottom:14px;">
+        You will see circles on the screen — some with <strong>numbers</strong>, some with <strong>coloured shapes</strong>.
+      </p>
+      <p style="color:var(--mid);font-size:17px;margin-bottom:14px;">
+        Connect them in this order:<br>
+        <span style="font-size:20px;font-weight:600;color:var(--teal);">1 → 🔴 → 2 → 🔵 → 3 → 🟢 → 4 → 🟡 → 5</span>
+      </p>
+      <p style="color:var(--soft);font-size:14px;margin-bottom:22px;">Tap the correct next circle. The active target will glow.</p>
+      <button class="btn btn-primary btn-xl btn-block" onclick="startT5()">I Understand — Start</button>
+    </div>
+    <!-- Task -->
+    <div id="t5-task" style="display:none;flex-direction:column;align-items:center;gap:16px;width:100%;">
+      <div class="card" style="padding:16px 12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding:0 4px;">
+          <span style="font-size:13px;color:var(--soft);" id="t5-status">Tap: <strong>1</strong></span>
+          <span style="font-size:13px;color:var(--soft);" id="t5-timer-disp">0s</span>
+          <span style="font-size:13px;color:var(--danger);font-weight:600;" id="t5-errors">Errors: 0</span>
+        </div>
+        <div id="trail-area">
+          <svg id="trail-svg"></svg>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     TASK 6: CATEGORY SORTING (EXECUTIVE)
+     ============================================================ -->
+<div id="screen-t6" class="screen">
+  <div class="task-hdr"><span class="task-num">Task 6 / 8</span><div class="prog-bar"><div class="prog-fill" style="width:75%"></div></div></div>
+  <div class="wrap">
+    <div id="t6-instruct" class="card fade-up" style="text-align:center;">
+      <div class="instruct-icon">
+        <svg width="36" height="36" viewBox="0 0 36 36" fill="none"><rect x="3" y="14" width="14" height="18" rx="3" stroke="var(--teal)" stroke-width="2"/><rect x="19" y="14" width="14" height="18" rx="3" stroke="var(--gold)" stroke-width="2"/><path d="M10 14V8c0-2.2 1.8-4 4-4h4c2.2 0 4 1.8 4 4v6" stroke="var(--soft)" stroke-width="2" stroke-linecap="round"/></svg>
+      </div>
+      <h2 class="serif" style="font-size:26px;margin-bottom:10px;">Sorting Test</h2>
+      <p style="color:var(--mid);font-size:17px;margin-bottom:14px;">You will see 8 items. Sort each item into the correct group.</p>
+      <div class="instruct-demo" style="gap:16px;">
+        <div style="display:flex;gap:24px;justify-content:center;">
+          <div style="text-align:center;"><div style="font-size:32px;">🍎</div><p style="font-size:13px;color:var(--mid);margin-top:4px;">Food bin</p></div>
+          <div style="font-size:28px;color:var(--soft);padding-top:8px;">→</div>
+          <div style="text-align:center;"><div style="font-size:32px;">🔨</div><p style="font-size:13px;color:var(--mid);margin-top:4px;">Tools bin</p></div>
+        </div>
+        <p style="color:var(--soft);font-size:14px;">Tap an item, then tap a bin to sort it.</p>
+      </div>
+      <button class="btn btn-primary btn-xl btn-block" style="margin-top:22px;" onclick="startT6()">Start Sorting</button>
+    </div>
+    <!-- Task -->
+    <div id="t6-task" style="display:none;flex-direction:column;gap:14px;width:100%;">
+      <div class="card">
+        <p style="font-size:14px;color:var(--soft);margin-bottom:8px;text-align:center;">Tap an item below, then tap the correct bin</p>
+        <div class="sort-items" id="t6-items"></div>
+      </div>
+      <div class="sort-bins">
+        <div class="sort-bin" onclick="sortTo('food')" id="bin-food">
+          <div class="bin-icon">🍽️</div>
+          <div class="bin-label">Food</div>
+          <div class="bin-count" id="bin-food-count">0 items</div>
+        </div>
+        <div class="sort-bin" onclick="sortTo('tool')" id="bin-tool">
+          <div class="bin-icon">🧰</div>
+          <div class="bin-label">Tools</div>
+          <div class="bin-count" id="bin-tool-count">0 items</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     TASK 7: JUDGEMENT
+     ============================================================ -->
+<div id="screen-t7" class="screen">
+  <div class="task-hdr"><span class="task-num">Task 7 / 8</span><div class="prog-bar"><div class="prog-fill" style="width:87.5%"></div></div></div>
+  <div class="wrap">
+    <div id="t7-instruct" class="card fade-up" style="text-align:center;">
+      <div class="instruct-icon">
+        <svg width="36" height="36" viewBox="0 0 36 36" fill="none"><path d="M18 4L4 30h28L18 4z" stroke="var(--gold)" stroke-width="2.5" stroke-linejoin="round" fill="none"/><path d="M18 16v6" stroke="var(--gold)" stroke-width="2.5" stroke-linecap="round"/><circle cx="18" cy="26" r="1.5" fill="var(--gold)"/></svg>
+      </div>
+      <h2 class="serif" style="font-size:26px;margin-bottom:10px;">Judgement Test</h2>
+      <p style="color:var(--mid);font-size:17px;margin-bottom:18px;">For each question, look at the 4 pictures and tap the one that shows a <strong>danger or risk</strong>.</p>
+      <div class="instruct-demo">
+        <p style="color:var(--mid);font-size:15px;">3 questions · 4 pictures each · Tap the dangerous scene</p>
+      </div>
+      <button class="btn btn-primary btn-xl btn-block" style="margin-top:22px;" onclick="startT7()">Start Test</button>
+    </div>
+    <!-- Questions -->
+    <div id="t7-questions" style="display:none;flex-direction:column;gap:16px;width:100%;">
+      <div class="card">
+        <p id="t7-q-num" style="font-size:13px;color:var(--soft);font-weight:600;margin-bottom:6px;">Question 1 of 3</p>
+        <p id="t7-q-text" style="font-size:17px;color:var(--mid);margin-bottom:12px;text-align:center;"></p>
+        <div class="judge-grid" id="t7-options"></div>
+        <div id="t7-next-wrap" style="margin-top:14px;display:none;text-align:center;">
+          <button class="btn btn-primary" onclick="nextT7()">Next →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     TASK 8: DELAYED RECALL
+     ============================================================ -->
+<div id="screen-t8" class="screen">
+  <div class="task-hdr"><span class="task-num">Task 8 / 8</span><div class="prog-bar"><div class="prog-fill" style="width:100%"></div></div></div>
+  <div class="wrap">
+    <div id="t8-instruct" class="card fade-up" style="text-align:center;">
+      <div class="instruct-icon">
+        <svg width="36" height="36" viewBox="0 0 36 36" fill="none"><rect x="6" y="6" width="24" height="24" rx="4" stroke="var(--teal)" stroke-width="2.5"/><path d="M12 18h12M18 12v12" stroke="var(--teal)" stroke-width="2" stroke-linecap="round"/><circle cx="28" cy="8" r="6" fill="var(--teal2)"/><path d="M25 8l2 2 4-4" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <h2 class="serif" style="font-size:26px;margin-bottom:10px;">Memory Test — Part B</h2>
+      <p style="color:var(--mid);font-size:17px;margin-bottom:14px;">Earlier you were shown 4 shapes. Can you still remember them?</p>
+      <p style="color:var(--mid);font-size:17px;margin-bottom:18px;">Tap the same 4 shapes you saw at the beginning.</p>
+      <div class="instruct-demo">
+        <p style="color:var(--soft);font-size:14px;line-height:1.8;">This tests your delayed memory.<br>Take your time — there is no hurry.</p>
+      </div>
+      <button class="btn btn-primary btn-xl btn-block" style="margin-top:22px;" onclick="startT8()">I'm Ready</button>
+    </div>
+    <!-- Test phase -->
+    <div id="t8-test" style="display:none;flex-direction:column;align-items:center;gap:16px;width:100%;">
+      <div class="card" style="text-align:center;">
+        <h3 class="serif" style="font-size:22px;margin-bottom:6px;">Which 4 shapes did you see earlier?</h3>
+        <p style="color:var(--mid);font-size:15px;margin-bottom:16px;">Tap the 4 shapes you remember from the beginning.</p>
+        <div class="sym-grid" id="t8-test-grid"></div>
+        <div id="t8-sel-count" style="font-size:14px;color:var(--soft);margin-bottom:14px;">0 of 4 selected</div>
+        <button id="t8-confirm" class="btn btn-primary btn-block" style="display:none;" onclick="confirmT8()">Confirm &amp; See Results</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     RESULTS SCREEN
+     ============================================================ -->
+<div id="screen-results" class="screen">
+  <div class="wrap fade-up" style="gap:20px;padding-bottom:40px;">
+    <!-- Header -->
+    <div class="card" style="background:var(--navy);color:white;text-align:center;padding:28px 24px;">
+      <div class="serif" style="font-size:13px;letter-spacing:2px;opacity:0.5;text-transform:uppercase;margin-bottom:8px;">CIBS NeuroVista Pro</div>
+      <h2 class="serif" style="font-size:28px;font-weight:400;margin-bottom:6px;">Assessment Complete</h2>
+      <p id="res-patient-name" style="font-size:16px;opacity:0.7;margin-bottom:18px;"></p>
+      <div style="display:inline-flex;align-items:baseline;gap:8px;background:rgba(255,255,255,0.1);border-radius:14px;padding:14px 28px;">
+        <span id="res-composite" class="serif" style="font-size:52px;font-weight:400;line-height:1;"></span>
+        <span style="font-size:20px;opacity:0.6;">/ 80</span>
+      </div>
+      <p style="font-size:13px;opacity:0.5;margin-top:8px;" id="res-date"></p>
+    </div>
+
+    <!-- Severity band -->
+    <div id="res-severity" style="width:100%;text-align:center;"></div>
+
+    <!-- Radar Chart -->
+    <div class="card">
+      <h3 class="serif" style="font-size:20px;margin-bottom:16px;text-align:center;">Domain Profile</h3>
+      <div style="display:flex;justify-content:center;">
+        <svg id="radar-svg" width="280" height="280" viewBox="0 0 280 280"></svg>
+      </div>
+    </div>
+
+    <!-- Domain Bars -->
+    <div class="card">
+      <h3 class="serif" style="font-size:20px;margin-bottom:18px;">Domain Scores</h3>
+      <div id="res-domain-bars"></div>
+    </div>
+
+    <!-- Interpretation -->
+    <div class="card">
+      <h3 class="serif" style="font-size:20px;margin-bottom:14px;">Clinical Summary</h3>
+      <div id="res-interpretation" style="color:var(--mid);font-size:15px;line-height:1.8;"></div>
+      <div style="margin-top:18px;padding:14px 16px;background:var(--teal-pale);border-radius:12px;border-left:4px solid var(--teal);">
+        <p style="font-size:14px;color:var(--teal);font-weight:600;margin-bottom:4px;">CIBS NeuroVista Pro · Module 1</p>
+        <p style="font-size:13px;color:var(--mid);">This is a screening tool only. Results must be interpreted by a qualified clinician in conjunction with full clinical history, Module 2 (Caregiver Report), and Module 3 (Clinician Entry).</p>
+      </div>
+    </div>
+
+    <!-- Patient details -->
+    <div class="card">
+      <h3 class="serif" style="font-size:20px;margin-bottom:14px;">Patient Details</h3>
+      <div id="res-patient-details" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:14px;"></div>
+    </div>
+
+    <!-- Database submission status -->
+    <div class="no-print" style="width:100%;text-align:center;padding:10px 0 2px;">
+      <p id="sheets-status" style="font-size:14px;font-weight:500;color:var(--mid);">&#x23F3; Saving to database&hellip;</p>
+    </div>
+
+    <!-- Buttons -->
+    <div style="display:flex;gap:12px;width:100%;flex-wrap:wrap;" class="no-print">
+      <button class="btn btn-outline" style="flex:1;" onclick="window.print()">&#x1F5A8; Print Report</button>
+      <button class="btn btn-primary" style="flex:1;" onclick="downloadData()">&#x2B07; Export Data</button>
+    </div>
+    <button class="btn btn-outline btn-block no-print" onclick="newAssessment()">Start New Assessment</button>
+  </div>
+</div>
+
+<!-- INPUT STYLE -->
+<style>
+.inp{width:100%;padding:13px 15px;border:2px solid var(--border);border-radius:11px;font-size:16px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color 0.2s;background:white;color:var(--text);-webkit-appearance:none;}
+.inp:focus{border-color:var(--teal);}
+</style>
+
+<script>
+// ============================================================
+// UTILITIES
+// ============================================================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function showToast(msg, type) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.background = type === 'error' ? 'var(--danger)' : type === 'success' ? 'var(--success)' : 'var(--navy)';
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function genId() { return 'NVP-' + Date.now().toString(36).toUpperCase(); }
+
+function renderSymbol(type, color, size) {
+  const h = size / 2;
+  let shape = '';
+  switch (type) {
+    case 'circle':
+      shape = `<circle cx="${h}" cy="${h}" r="${h*0.76}" fill="${color}"/>`;
+      break;
+    case 'square':
+      shape = `<rect x="${size*0.1}" y="${size*0.1}" width="${size*0.8}" height="${size*0.8}" rx="${size*0.09}" fill="${color}"/>`;
+      break;
+    case 'triangle':
+      shape = `<polygon points="${h},${size*0.1} ${size*0.9},${size*0.9} ${size*0.1},${size*0.9}" fill="${color}"/>`;
+      break;
+    case 'star': {
+      const pts = [];
+      for (let i = 0; i < 5; i++) {
+        const oa = (i * 72 - 90) * Math.PI / 180;
+        const ia = ((i + 0.5) * 72 - 90) * Math.PI / 180;
+        pts.push(`${h + h*0.84*Math.cos(oa)},${h + h*0.84*Math.sin(oa)}`);
+        pts.push(`${h + h*0.36*Math.cos(ia)},${h + h*0.36*Math.sin(ia)}`);
+      }
+      shape = `<polygon points="${pts.join(' ')}" fill="${color}"/>`;
+      break;
+    }
+    case 'diamond':
+      shape = `<polygon points="${h},${size*0.06} ${size*0.94},${h} ${h},${size*0.94} ${size*0.06},${h}" fill="${color}"/>`;
+      break;
+    case 'hexagon': {
+      const hpts = [];
+      for (let i = 0; i < 6; i++) {
+        const a = (i * 60 - 90) * Math.PI / 180;
+        hpts.push(`${h + h*0.84*Math.cos(a)},${h + h*0.84*Math.sin(a)}`);
+      }
+      shape = `<polygon points="${hpts.join(' ')}" fill="${color}"/>`;
+      break;
+    }
+    case 'cross':
+      shape = `<rect x="${size*0.38}" y="${size*0.06}" width="${size*0.24}" height="${size*0.88}" rx="${size*0.07}" fill="${color}"/>
+               <rect x="${size*0.06}" y="${size*0.38}" width="${size*0.88}" height="${size*0.24}" rx="${size*0.07}" fill="${color}"/>`;
+      break;
+    case 'moon':
+      shape = `<path d="M${h},${size*0.07} A${h*0.82},${h*0.82} 0 1,1 ${h},${size*0.93} A${h*0.52},${h*0.52} 0 1,0 ${h},${size*0.07} Z" fill="${color}"/>`;
+      break;
+  }
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" xmlns="http://www.w3.org/2000/svg">${shape}</svg>`;
+}
+
+const SYMBOLS = [
+  { type: 'circle',   color: '#E74C3C', name: 'red circle' },
+  { type: 'square',   color: '#2980B9', name: 'blue square' },
+  { type: 'triangle', color: '#27AE60', name: 'green triangle' },
+  { type: 'star',     color: '#F39C12', name: 'yellow star' },
+  { type: 'diamond',  color: '#E67E22', name: 'orange diamond' },
+  { type: 'hexagon',  color: '#8E44AD', name: 'purple hexagon' },
+  { type: 'cross',    color: '#16A085', name: 'teal cross' },
+  { type: 'moon',     color: '#D35400', name: 'burnt moon' }
+];
+
+const T1_SHAPES = [
+  { type: 'star',     color: '#F39C12' },
+  { type: 'circle',   color: '#E74C3C' },
+  { type: 'square',   color: '#2980B9' },
+  { type: 'triangle', color: '#27AE60' },
+  { type: 'diamond',  color: '#8E44AD' },
+  { type: 'hexagon',  color: '#D35400' }
+];
+
+// ============================================================
+// STATE
+// ============================================================
+const state = {
+  patient: { name: '', id: '', age: '', gender: '', education: '', hand: 'Right', assessor: '' },
+  datetime: null,
+  scores: new Array(8).fill(0), // t1..t8
+  recall_targets: [],            // 4 indices from SYMBOLS
+};
+
+// ============================================================
+// HAND SELECTION
+// ============================================================
+function setHand(btn, val) {
+  document.querySelectorAll('[data-hand]').forEach(b => {
+    b.style.background = '';
+    b.style.color = 'var(--teal)';
+  });
+  btn.style.background = 'var(--teal)';
+  btn.style.color = 'white';
+  state.patient.hand = val;
+}
+
+// ============================================================
+// START ASSESSMENT
+// ============================================================
+function startAssessment() {
+  state.patient.name = document.getElementById('r-name').value.trim() || 'Anonymous';
+  state.patient.id = document.getElementById('r-id').value.trim() || genId();
+  state.patient.age = document.getElementById('r-age').value || '—';
+  state.patient.gender = document.getElementById('r-gender').value || '—';
+  state.patient.education = document.getElementById('r-edu').value || '—';
+  state.patient.assessor = document.getElementById('r-assessor').value.trim() || '—';
+  state.datetime = new Date();
+  // Pick 4 recall targets
+  const idxs = shuffle([0, 1, 2, 3, 4, 5, 6, 7]);
+  state.recall_targets = idxs.slice(0, 4).sort((a, b) => a - b);
+  initTask1();
+  showScreen('t1');
+}
+
+// ============================================================
+// TASK 1 — ATTENTION VIGILANCE
+// ============================================================
+let t1 = { seq: [], idx: 0, hits: 0, fa: 0, tapped: false, timer: null };
+
+const TARGET_SHAPE = { type: 'star', color: '#F39C12' };
+
+function initTask1() {
+  const targets = Array(8).fill({ ...TARGET_SHAPE, isTarget: true });
+  const distractors = [];
+  const dtypes = ['circle', 'square', 'triangle', 'diamond', 'hexagon'];
+  const dcolors = ['#E74C3C', '#2980B9', '#27AE60', '#8E44AD', '#D35400'];
+  for (let i = 0; i < 7; i++) {
+    distractors.push({
+      type: dtypes[i % 5],
+      color: dcolors[i % 5],
+      isTarget: false
+    });
+  }
+  t1.seq = shuffle([...targets, ...distractors]);
+  t1.idx = 0; t1.hits = 0; t1.fa = 0; t1.tapped = false;
+  // Show target in instruction
+  document.getElementById('t1-target-show').innerHTML = renderSymbol(TARGET_SHAPE.type, TARGET_SHAPE.color, 100);
+}
+
+function startT1() {
+  document.getElementById('t1-instruct').style.display = 'none';
+  const task = document.getElementById('t1-task');
+  task.style.display = 'flex';
+  task.style.flexDirection = 'column';
+  task.style.alignItems = 'center';
+  task.style.gap = '24px';
+  task.style.width = '100%';
+  runT1Trial();
+}
+
+function runT1Trial() {
+  if (t1.idx >= t1.seq.length) {
+    const score = Math.max(0, Math.min(10, ((t1.hits - t1.fa) / 8) * 10));
+    state.scores[0] = Math.round(score * 10) / 10;
+    setTimeout(() => { initTask2(); showScreen('t2'); }, 400);
+    return;
+  }
+  t1.tapped = false;
+  const trial = t1.seq[t1.idx];
+  document.getElementById('t1-trial-count').textContent = `Trial ${t1.idx + 1} of 15`;
+  document.getElementById('t1-shape-box').innerHTML = renderSymbol(trial.type, trial.color, 100);
+  document.getElementById('t1-feedback').textContent = '';
+  document.getElementById('t1-tap-btn').style.background = 'var(--teal)';
+  t1.timer = setTimeout(() => {
+    if (!t1.tapped && trial.isTarget) { /* miss — no penalty beyond lost hit */ }
+    document.getElementById('t1-shape-box').innerHTML = '';
+    t1.idx++;
+    setTimeout(runT1Trial, 350);
+  }, 2500);
+}
+
+function handleT1(e) {
+  e.preventDefault();
+  if (t1.tapped) return;
+  t1.tapped = true;
+  clearTimeout(t1.timer);
+  const trial = t1.seq[t1.idx];
+  const btn = document.getElementById('t1-tap-btn');
+  if (trial.isTarget) {
+    t1.hits++;
+    btn.style.background = 'var(--success)';
+    document.getElementById('t1-feedback').textContent = '✓ Correct!';
+    document.getElementById('t1-feedback').style.color = 'var(--success)';
+  } else {
+    t1.fa++;
+    btn.style.background = 'var(--danger)';
+    document.getElementById('t1-feedback').textContent = '✗ That was not the target';
+    document.getElementById('t1-feedback').style.color = 'var(--danger)';
+  }
+  document.getElementById('t1-shape-box').innerHTML = '';
+  t1.idx++;
+  setTimeout(runT1Trial, 600);
+}
+
+// ============================================================
+// TASK 2 — IMMEDIATE RECALL
+// ============================================================
+let t2 = { selected: new Set(), phase: 'instruct' };
+
+function initTask2() {
+  t2.selected = new Set();
+  // Show targets in instruction demo
+  state.recall_targets.forEach((si, di) => {
+    const el = document.getElementById('t2-demo' + di);
+    if (el) el.innerHTML = renderSymbol(SYMBOLS[si].type, SYMBOLS[si].color, 48);
+  });
+}
+
+function startT2Study() {
+  document.getElementById('t2-instruct').style.display = 'none';
+  const study = document.getElementById('t2-study');
+  study.style.display = 'flex';
+  study.style.flexDirection = 'column';
+  study.style.alignItems = 'center';
+  study.style.gap = '20px';
+  study.style.width = '100%';
+  const grid = document.getElementById('t2-study-grid');
+  grid.innerHTML = '';
+  state.recall_targets.forEach(si => {
+    const card = document.createElement('div');
+    card.className = 'sym-card';
+    card.style.cssText = 'width:110px;height:110px;cursor:default;border-color:var(--teal-pale);';
+    card.innerHTML = renderSymbol(SYMBOLS[si].type, SYMBOLS[si].color, 80);
+    grid.appendChild(card);
+  });
+  let sec = 6;
+  const cd = document.getElementById('t2-countdown');
+  const interval = setInterval(() => {
+    sec--;
+    cd.textContent = `Disappearing in ${sec}s…`;
+    if (sec <= 0) {
+      clearInterval(interval);
+      study.style.display = 'none';
+      showT2Test();
+    }
+  }, 1000);
+}
+
+function showT2Test() {
+  const test = document.getElementById('t2-test');
+  test.style.display = 'flex';
+  test.style.flexDirection = 'column';
+  test.style.alignItems = 'center';
+  test.style.gap = '16px';
+  test.style.width = '100%';
+  buildRecallGrid('t2-test-grid', 't2', confirmT2);
+}
+
+function buildRecallGrid(gridId, prefix, confirmFn) {
+  const grid = document.getElementById(gridId);
+  grid.innerHTML = '';
+  const allIdxs = shuffle([0, 1, 2, 3, 4, 5, 6, 7]);
+  grid.setAttribute('data-order', JSON.stringify(allIdxs));
+  allIdxs.forEach(si => {
+    const card = document.createElement('div');
+    card.className = 'sym-card';
+    card.style.cssText = 'width:100%;height:auto;aspect-ratio:1;';
+    card.innerHTML = renderSymbol(SYMBOLS[si].type, SYMBOLS[si].color, 60);
+    card.addEventListener('click', () => toggleRecallSym(card, si, prefix));
+    card.setAttribute('data-idx', si);
+    grid.appendChild(card);
+  });
+}
+
+function toggleRecallSym(card, si, prefix) {
+  const set = prefix === 't2' ? t2.selected : t8.selected;
+  const countEl = document.getElementById(prefix + '-sel-count');
+  const confirmBtn = document.getElementById(prefix + '-confirm');
+  if (set.has(si)) {
+    set.delete(si);
+    card.classList.remove('selected');
+  } else {
+    if (set.size >= 4) { showToast('Select only 4 shapes', 'error'); return; }
+    set.add(si);
+    card.classList.add('selected');
+  }
+  countEl.textContent = `${set.size} of 4 selected`;
+  confirmBtn.style.display = set.size === 4 ? 'block' : 'none';
+}
+
+function confirmT2() {
+  const correct = state.recall_targets.filter(t => t2.selected.has(t)).length;
+  state.scores[1] = Math.round((correct / 4) * 10 * 10) / 10;
+  showRecallResult('t2-test-grid', t2.selected, () => {
+    setTimeout(() => { initTask3(); showScreen('t3'); }, 1000);
+  });
+}
+
+function showRecallResult(gridId, selected, onDone) {
+  const grid = document.getElementById(gridId);
+  grid.querySelectorAll('.sym-card').forEach(card => {
+    const si = parseInt(card.getAttribute('data-idx'));
+    const wasSelected = selected.has(si);
+    const isTarget = state.recall_targets.includes(si);
+    if (wasSelected && isTarget) card.classList.add('correct-sel');
+    else if (wasSelected && !isTarget) card.classList.add('wrong-sel');
+    card.style.pointerEvents = 'none';
+  });
+  setTimeout(onDone, 900);
+}
+
+// ============================================================
+// TASK 3 — CLOCK (VISUOSPATIAL)
+// ============================================================
+let t3 = { step: 1, hourAngle: null, minAngle: null, targetH: 10, targetM: 10 };
+
+function initTask3() {
+  t3 = { step: 1, hourAngle: null, minAngle: null, targetH: 10, targetM: 10 };
+}
+
+function startT3() {
+  document.getElementById('t3-instruct').style.display = 'none';
+  const task = document.getElementById('t3-task');
+  task.style.display = 'flex';
+  task.style.flexDirection = 'column';
+  task.style.alignItems = 'center';
+  task.style.gap = '16px';
+  task.style.width = '100%';
+  document.getElementById('t3-time-display').textContent = `${t3.targetH} : ${String(t3.targetM).padStart(2, '0')}`;
+  drawClockFace();
+  const svg = document.getElementById('clock-svg');
+  svg.addEventListener('click', handleClockClick);
+  svg.addEventListener('touchend', e => { e.preventDefault(); handleClockClick(e.changedTouches[0]); });
+}
+
+function drawClockFace(hourAngle, minAngle) {
+  const svg = document.getElementById('clock-svg');
+  const cx = 140, cy = 140, R = 120;
+  let html = `
+    <circle cx="${cx}" cy="${cy}" r="${R}" fill="white" stroke="#DDD5C8" stroke-width="2.5"/>
+    <circle cx="${cx}" cy="${cy}" r="${R-12}" fill="none" stroke="#EEE8DF" stroke-width="1"/>`;
+  // Tick marks
+  for (let i = 0; i < 60; i++) {
+    const a = (i * 6 - 90) * Math.PI / 180;
+    const r1 = i % 5 === 0 ? R - 18 : R - 12;
+    const r2 = R - 6;
+    const sw = i % 5 === 0 ? 2 : 1;
+    html += `<line x1="${cx+r1*Math.cos(a)}" y1="${cy+r1*Math.sin(a)}" x2="${cx+r2*Math.cos(a)}" y2="${cy+r2*Math.sin(a)}" stroke="${i%5===0?'#4A5568':'#DDD5C8'}" stroke-width="${sw}"/>`;
+  }
+  // Hour numbers (12, 3, 6, 9)
+  const nums = [[12, 90], [3, 0], [6, -90], [9, 180]];
+  nums.forEach(([n, deg]) => {
+    const a = (deg - 90) * Math.PI / 180;
+    const r = R - 32;
+    html += `<text x="${cx+r*Math.cos(a)}" y="${cy+r*Math.sin(a)}" text-anchor="middle" dominant-baseline="central" font-size="16" font-family="DM Serif Display,Georgia,serif" fill="#1A2332" font-weight="400">${n}</text>`;
+  });
+  // Center dot
+  html += `<circle cx="${cx}" cy="${cy}" r="5" fill="var(--navy)"/>`;
+
+  // Hour hand (if placed)
+  if (hourAngle !== undefined) {
+    const ha = (hourAngle - 90) * Math.PI / 180;
+    html += `<line x1="${cx}" y1="${cy}" x2="${cx+(R-46)*Math.cos(ha)}" y2="${cy+(R-46)*Math.sin(ha)}" stroke="var(--navy)" stroke-width="7" stroke-linecap="round"/>`;
+  }
+  // Minute hand (if placed)
+  if (minAngle !== undefined) {
+    const ma = (minAngle - 90) * Math.PI / 180;
+    html += `<line x1="${cx}" y1="${cy}" x2="${cx+(R-22)*Math.cos(ma)}" y2="${cy+(R-22)*Math.sin(ma)}" stroke="var(--teal)" stroke-width="4.5" stroke-linecap="round"/>`;
+  }
+  // Overlay ghost circle for tap hint
+  if (hourAngle === undefined || minAngle === undefined) {
+    html += `<circle cx="${cx}" cy="${cy}" r="${R}" fill="transparent" style="cursor:crosshair;"/>`;
+  }
+  svg.innerHTML = html;
+}
+
+function handleClockClick(e) {
+  if (t3.step > 2) return;
+  const svg = document.getElementById('clock-svg');
+  const rect = svg.getBoundingClientRect();
+  const cx = 140, cy = 140;
+  const scale = rect.width / 280;
+  const x = (e.clientX - rect.left) / scale - cx;
+  const y = (e.clientY - rect.top) / scale - cy;
+  let angle = Math.atan2(x, -y) * 180 / Math.PI;
+  if (angle < 0) angle += 360;
+
+  if (t3.step === 1) {
+    t3.hourAngle = angle;
+    t3.step = 2;
+    document.getElementById('t3-step-msg').textContent = 'Step 2 of 2: Tap where the MINUTE hand should point';
+    drawClockFace(angle, undefined);
+  } else {
+    t3.minAngle = angle;
+    t3.step = 3;
+    document.getElementById('t3-step-msg').textContent = 'Both hands placed. Tap Done when ready.';
+    document.getElementById('t3-done-wrap').style.display = 'block';
+    drawClockFace(t3.hourAngle, angle);
+    document.getElementById('clock-svg').style.cursor = 'default';
+  }
+}
+
+function angleDiff(a, b) {
+  let d = Math.abs(a - b) % 360;
+  return d > 180 ? 360 - d : d;
+}
+
+function finishT3() {
+  const tgtH = ((t3.targetH % 12) + (t3.targetM / 60)) / 12 * 360;
+  const tgtM = (t3.targetM / 60) * 360;
+  const hErr = angleDiff(t3.hourAngle || 0, tgtH);
+  const mErr = angleDiff(t3.minAngle || 0, tgtM);
+  const hScore = hErr < 15 ? 5 : hErr < 30 ? 3.5 : hErr < 60 ? 1.5 : 0.5;
+  const mScore = mErr < 15 ? 5 : mErr < 30 ? 3.5 : mErr < 60 ? 1.5 : 0.5;
+  state.scores[2] = Math.round((hScore + mScore) * 10) / 10;
+  initTask4();
+  showScreen('t4');
+}
+
+// ============================================================
+// TASK 4 — ORIENTATION
+// ============================================================
+const t4Questions = () => {
+  const now = new Date();
+  const hour = now.getHours();
+  const month = now.getMonth(); // 0-11
+  const date = now.getDate();
+
+  // Q1: Time of day
+  let actualTOD;
+  if (hour >= 5 && hour < 12) actualTOD = 0;       // Morning
+  else if (hour >= 12 && hour < 17) actualTOD = 1;  // Afternoon
+  else if (hour >= 17 && hour < 21) actualTOD = 2;  // Evening
+  else actualTOD = 3;                               // Night
+  const todOptions = [
+    { svg: todSVG('morning'), label: 'Morning' },
+    { svg: todSVG('afternoon'), label: 'Afternoon' },
+    { svg: todSVG('evening'), label: 'Evening' },
+    { svg: todSVG('night'), label: 'Night' }
+  ];
+
+  // Q2: Season (India)
+  let actualSeason;
+  if (month >= 11 || month <= 1) actualSeason = 0; // Winter
+  else if (month >= 2 && month <= 4) actualSeason = 1; // Summer
+  else if (month >= 5 && month <= 8) actualSeason = 2; // Monsoon
+  else actualSeason = 3; // Post-monsoon
+  const seasonOpts = [
+    { svg: seasonSVG('winter'), label: 'Winter' },
+    { svg: seasonSVG('summer'), label: 'Summer' },
+    { svg: seasonSVG('monsoon'), label: 'Monsoon' },
+    { svg: seasonSVG('autumn'), label: 'Post-Monsoon' }
+  ];
+
+  // Q3: Setting (always clinic)
+  const settingOpts = [
+    { svg: settingSVG('clinic'), label: 'Clinic / Hospital' },
+    { svg: settingSVG('home'), label: 'Home' },
+    { svg: settingSVG('restaurant'), label: 'Restaurant' },
+    { svg: settingSVG('park'), label: 'Park' }
+  ];
+
+  // Q4: Approximate date
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const dates = shuffle([
+    { label: `${date} ${months[month]}`, correct: true },
+    { label: `${((date + 12 - 1) % 28) + 1} ${months[(month + 1) % 12]}`, correct: false },
+    { label: `${((date - 8 + 28) % 28) + 1} ${months[(month + 10) % 12]}`, correct: false },
+    { label: `${((date + 6 - 1) % 28) + 1} ${months[month]}`, correct: false }
+  ]);
+  const actualDate = dates.findIndex(d => d.correct);
+
+  return [
+    { q: '🌤️', hint: 'What time of day is it right now?', options: todOptions, correct: actualTOD },
+    { q: '🌿', hint: 'What season is it right now?', options: seasonOpts, correct: actualSeason },
+    { q: '🏥', hint: 'Where are you right now?', options: settingOpts, correct: 0 },
+    { q: '📅', hint: 'What is today\'s approximate date?', options: dates.map(d => ({ svg: dateSVG(d.label), label: d.label })), correct: actualDate }
+  ];
+};
+
+function todSVG(tod) {
+  const scenes = {
+    morning: `<svg width="100" height="80" viewBox="0 0 100 80"><rect width="100" height="80" fill="#FFF3E0"/><rect x="0" y="50" width="100" height="30" fill="#8BC34A" opacity="0.5"/><circle cx="50" cy="55" r="22" fill="#FF9800"/><path d="M50 26v-8M50 84v-8M26 55H18M82 55H74M34 37l-6-6M72 73l-6-6M34 73l-6 6M72 37l-6 6" stroke="#FF9800" stroke-width="3" stroke-linecap="round"/></svg>`,
+    afternoon: `<svg width="100" height="80" viewBox="0 0 100 80"><rect width="100" height="80" fill="#E3F2FD"/><rect x="0" y="60" width="100" height="20" fill="#66BB6A" opacity="0.5"/><circle cx="50" cy="22" r="20" fill="#FDD835"/><path d="M50 2V-2M50 42v4M30 22H26M74 22H70M36 8L34 6M66 36l-2-2M66 8l2-2M34 36l2-2" stroke="#FDD835" stroke-width="3" stroke-linecap="round"/></svg>`,
+    evening: `<svg width="100" height="80" viewBox="0 0 100 80"><rect width="100" height="80" fill="#FF8A65" opacity="0.4"/><rect width="100" height="80" fill="#FFCCBC" opacity="0.5"/><rect x="0" y="55" width="100" height="25" fill="#4CAF50" opacity="0.4"/><circle cx="50" cy="62" r="22" fill="#FF5722"/><path d="M50 38v-6M50 80v-4M28 62H22M78 62H72M35 47l-5-5M71 77l-4-4M65 47l5-5M29 77l4-4" stroke="#FF5722" stroke-width="3" stroke-linecap="round"/></svg>`,
+    night: `<svg width="100" height="80" viewBox="0 0 100 80"><rect width="100" height="80" fill="#1A237E"/><path d="M60 14A20 20 0 1 1 36 50A15 15 0 1 0 60 14Z" fill="#FFF9C4"/><circle cx="20" cy="16" r="2" fill="white"/><circle cx="78" cy="24" r="1.5" fill="white"/><circle cx="65" cy="12" r="1" fill="white"/><circle cx="12" cy="42" r="1.5" fill="white"/><circle cx="85" cy="50" r="1" fill="white"/></svg>`
+  };
+  return scenes[tod];
+}
+
+function seasonSVG(s) {
+  const scenes = {
+    winter: `<svg width="100" height="80" viewBox="0 0 100 80"><rect width="100" height="80" fill="#E8EAF6"/><rect x="0" y="55" width="100" height="25" fill="#E3F2FD"/><path d="M50 10L50 70M30 20L70 60M70 20L30 60M20 40H80" stroke="#90CAF9" stroke-width="2"/><circle cx="50" cy="40" r="5" fill="#42A5F5"/><path d="M15 10L18 14L15 18M22 12L18 14L22 16" stroke="#90CAF9" stroke-width="1.5"/><circle cx="30" cy="15" r="2" fill="white"/><circle cx="65" cy="20" r="2" fill="white"/><circle cx="20" cy="55" r="2" fill="white"/><circle cx="75" cy="48" r="2" fill="white"/></svg>`,
+    summer: `<svg width="100" height="80" viewBox="0 0 100 80"><rect width="100" height="80" fill="#FFF9C4"/><rect x="0" y="60" width="100" height="20" fill="#A5D6A7"/><circle cx="78" cy="18" r="14" fill="#FDD835"/><path d="M50 14C50 14 38 26 38 40C38 54 44 62 50 62C56 62 62 54 62 40C62 26 50 14 50 14Z" fill="#388E3C"/><path d="M50 62V72" stroke="#795548" stroke-width="5" stroke-linecap="round"/></svg>`,
+    monsoon: `<svg width="100" height="80" viewBox="0 0 100 80"><rect width="100" height="80" fill="#546E7A"/><path d="M10 25C10 15 20 10 30 14C32 8 40 4 50 8C54 2 66 4 70 12C78 10 86 18 84 28H10V25Z" fill="#90A4AE"/><path d="M30 36l-4 12M45 34l-4 14M60 36l-4 12M75 34l-4 14" stroke="#90CAF9" stroke-width="2.5" stroke-linecap="round"/><rect x="0" y="60" width="100" height="20" fill="#4CAF50" opacity="0.4"/></svg>`,
+    autumn: `<svg width="100" height="80" viewBox="0 0 100 80"><rect width="100" height="80" fill="#FFF3E0"/><rect x="0" y="60" width="100" height="20" fill="#8D6E63" opacity="0.4"/><path d="M50 62V20" stroke="#6D4C41" stroke-width="5" stroke-linecap="round"/><path d="M50 20C40 20 30 28 32 40C42 38 46 30 50 20Z" fill="#FF7043"/><path d="M50 20C60 20 70 28 68 40C58 38 54 30 50 20Z" fill="#FFA726"/><circle cx="28" cy="60" r="5" fill="#FF7043"/><circle cx="45" cy="64" r="4" fill="#FFA726"/><circle cx="62" cy="62" r="4" fill="#FF7043"/><circle cx="78" cy="58" r="5" fill="#F44336"/></svg>`
+  };
+  return scenes[s];
+}
+
+function settingSVG(s) {
+  const scenes = {
+    clinic: `<svg width="100" height="80" viewBox="0 0 100 80"><rect width="100" height="80" fill="#E3F2FD"/><rect x="20" y="20" width="60" height="50" fill="white" stroke="#90CAF9" stroke-width="2"/><rect x="38" y="5" width="24" height="20" fill="#EF9A9A" rx="3"/><rect x="44" y="8" width="4" height="12" fill="white"/><rect x="38" y="8" width="12" height="4" fill="white"/><rect x="38" y="44" width="24" height="26" fill="#B3E5FC"/><rect x="55" y="25" width="16" height="14" rx="2" fill="#E3F2FD" stroke="#90CAF9"/><rect x="28" y="38" width="16" height="10" rx="2" fill="#FFCDD2"/></svg>`,
+    home: `<svg width="100" height="80" viewBox="0 0 100 80"><rect width="100" height="80" fill="#F1F8E9"/><polygon points="50,8 15,36 85,36" fill="#EF9A9A"/><rect x="18" y="36" width="64" height="36" fill="#FFCC80"/><rect x="28" y="44" width="16" height="14" rx="2" fill="#B3E5FC" stroke="#90CAF9"/><rect x="58" y="44" width="16" height="14" rx="2" fill="#B3E5FC" stroke="#90CAF9"/><rect x="40" y="52" width="20" height="20" fill="#A5D6A7" rx="2"/></svg>`,
+    restaurant: `<svg width="100" height="80" viewBox="0 0 100 80"><rect width="100" height="80" fill="#FFF8E1"/><rect x="10" y="30" width="80" height="50" fill="#FFCCBC" rx="4"/><rect x="10" y="30" width="80" height="12" fill="#FF7043" rx="4"/><rect x="20" y="50" width="26" height="20" fill="#A5D6A7" rx="4"/><rect x="54" y="50" width="26" height="20" fill="#A5D6A7" rx="4"/><circle cx="33" cy="47" r="5" fill="#FDD835" stroke="#FFCA28" stroke-width="1.5"/><circle cx="67" cy="47" r="5" fill="#FDD835" stroke="#FFCA28" stroke-width="1.5"/></svg>`,
+    park: `<svg width="100" height="80" viewBox="0 0 100 80"><rect width="100" height="80" fill="#F1F8E9"/><rect x="0" y="60" width="100" height="20" fill="#66BB6A"/><circle cx="28" cy="32" r="20" fill="#81C784"/><rect x="24" y="48" width="8" height="14" fill="#6D4C41"/><circle cx="72" cy="28" r="16" fill="#A5D6A7"/><rect x="68" y="42" width="7" height="18" fill="#795548"/><rect x="38" y="52" width="26" height="10" fill="#D7CCC8" rx="3"/><rect x="40" y="52" width="4" height="14" fill="#BCAAA4"/><rect x="58" y="52" width="4" height="14" fill="#BCAAA4"/></svg>`
+  };
+  return scenes[s];
+}
+
+function dateSVG(label) {
+  return `<svg width="100" height="80" viewBox="0 0 100 80"><rect width="100" height="80" fill="#F3E5F5" rx="8"/><rect x="10" y="12" width="80" height="56" fill="white" rx="6" stroke="#CE93D8" stroke-width="2"/><rect x="10" y="12" width="80" height="18" fill="#9C27B0" rx="6"/><rect x="10" y="25" width="80" height="5" fill="#9C27B0"/><rect x="22" y="8" width="8" height="12" rx="3" fill="#7B1FA2"/><rect x="70" y="8" width="8" height="12" rx="3" fill="#7B1FA2"/><text x="50" y="52" text-anchor="middle" dominant-baseline="central" font-size="15" font-family="DM Sans,sans-serif" font-weight="600" fill="#4A148C">${label}</text></svg>`;
+}
+
+let t4 = { qIdx: 0, questions: [], score: 0, answered: false };
+
+function initTask4() {
+  t4.questions = t4Questions();
+  t4.qIdx = 0;
+  t4.score = 0;
+  t4.answered = false;
+}
+
+function startT4() {
+  document.getElementById('t4-instruct').style.display = 'none';
+  const qs = document.getElementById('t4-questions');
+  qs.style.display = 'flex';
+  qs.style.flexDirection = 'column';
+  qs.style.gap = '16px';
+  qs.style.width = '100%';
+  renderT4Question();
+}
+
+function renderT4Question() {
+  const q = t4.questions[t4.qIdx];
+  document.getElementById('t4-q-num').textContent = `Question ${t4.qIdx + 1} of 4`;
+  document.getElementById('t4-q-icon').textContent = q.q;
+  document.getElementById('t4-q-hint').textContent = q.hint;
+  document.getElementById('t4-next-wrap').style.display = 'none';
+  t4.answered = false;
+  const opts = document.getElementById('t4-options');
+  opts.innerHTML = '';
+  const order = shuffle([0, 1, 2, 3]);
+  opts.setAttribute('data-correct-idx', order.indexOf(q.correct));
+  order.forEach((oi, di) => {
+    const o = q.options[oi];
+    const el = document.createElement('div');
+    el.className = 'orient-opt';
+    el.innerHTML = `${o.svg}<div class="orient-label">${o.label}</div>`;
+    el.setAttribute('data-orig', oi);
+    el.addEventListener('click', () => handleT4Answer(el, oi, q.correct));
+    opts.appendChild(el);
+  });
+}
+
+function handleT4Answer(el, chosen, correct) {
+  if (t4.answered) return;
+  t4.answered = true;
+  const allOpts = document.querySelectorAll('#t4-options .orient-opt');
+  allOpts.forEach(o => {
+    const oi = parseInt(o.getAttribute('data-orig'));
+    if (oi === correct) o.classList.add('correct-ans');
+  });
+  if (chosen === correct) {
+    t4.score++;
+  } else {
+    el.classList.add('wrong-ans');
+  }
+  document.getElementById('t4-next-wrap').style.display = 'block';
+}
+
+function nextT4() {
+  t4.qIdx++;
+  if (t4.qIdx >= t4.questions.length) {
+    state.scores[3] = Math.round((t4.score / 4) * 10 * 10) / 10;
+    initTask5();
+    showScreen('t5');
+  } else {
+    renderT4Question();
+  }
+}
+
+// ============================================================
+// TASK 5 — TRAIL MAKING
+// ============================================================
+const TRAIL_COLORS = ['#E74C3C', '#2980B9', '#27AE60', '#F39C12'];
+const TRAIL_SHAPES = ['circle', 'square', 'triangle', 'star'];
+const TRAIL_SEQ = [
+  { label: '1', isNum: true, color: '#4A5568' },
+  { label: 'R', isNum: false, color: TRAIL_COLORS[0], shape: TRAIL_SHAPES[0] },
+  { label: '2', isNum: true, color: '#4A5568' },
+  { label: 'B', isNum: false, color: TRAIL_COLORS[1], shape: TRAIL_SHAPES[1] },
+  { label: '3', isNum: true, color: '#4A5568' },
+  { label: 'G', isNum: false, color: TRAIL_COLORS[2], shape: TRAIL_SHAPES[2] },
+  { label: '4', isNum: true, color: '#4A5568' },
+  { label: 'Y', isNum: false, color: TRAIL_COLORS[3], shape: TRAIL_SHAPES[3] },
+  { label: '5', isNum: true, color: '#4A5568' }
+];
+
+let t5 = { nextIdx: 0, errors: 0, startTime: 0, timer: null, nodes: [] };
+
+function initTask5() {
+  t5 = { nextIdx: 0, errors: 0, startTime: 0, timer: null, nodes: [] };
+}
+
+function startT5() {
+  document.getElementById('t5-instruct').style.display = 'none';
+  const task = document.getElementById('t5-task');
+  task.style.display = 'flex';
+  task.style.flexDirection = 'column';
+  task.style.alignItems = 'center';
+  task.style.gap = '16px';
+  task.style.width = '100%';
+  buildTrail();
+  t5.startTime = Date.now();
+  t5.timer = setInterval(() => {
+    const s = Math.floor((Date.now() - t5.startTime) / 1000);
+    document.getElementById('t5-timer-disp').textContent = s + 's';
+  }, 500);
+}
+
+function buildTrail() {
+  const area = document.getElementById('trail-area');
+  const W = area.offsetWidth || 400;
+  const H = area.offsetHeight || 340;
+  // Pre-defined positions to avoid overlap
+  const positions = [
+    [0.2, 0.15], [0.55, 0.12], [0.8, 0.3], [0.15, 0.5],
+    [0.5, 0.45], [0.75, 0.65], [0.25, 0.75], [0.6, 0.78], [0.45, 0.25]
+  ];
+  const shuffledPos = shuffle(positions);
+  // Clear existing nodes
+  area.querySelectorAll('.trail-node').forEach(n => n.remove());
+  document.getElementById('trail-svg').innerHTML = '';
+  t5.nodes = TRAIL_SEQ.map((item, i) => {
+    const [px, py] = shuffledPos[i];
+    const x = Math.round(px * W);
+    const y = Math.round(py * H);
+    const node = document.createElement('div');
+    node.className = 'trail-node pending' + (i === 0 ? ' active-next' : '');
+    node.style.left = x + 'px';
+    node.style.top = y + 'px';
+    node.style.background = item.isNum ? '#F6F1EA' : item.color + '22';
+    node.style.color = item.color;
+    node.style.borderColor = item.isNum ? 'var(--border)' : item.color + '66';
+    if (!item.isNum) {
+      node.innerHTML = renderSymbol(item.shape, item.color, 28);
+    } else {
+      node.textContent = item.label;
+    }
+    node.addEventListener('click', () => handleTrailTap(i));
+    node.addEventListener('touchend', e => { e.preventDefault(); handleTrailTap(i); });
+    area.appendChild(node);
+    return { el: node, x, y, done: false };
+  });
+  updateT5Status();
+}
+
+function handleTrailTap(i) {
+  if (t5.nextIdx >= TRAIL_SEQ.length) return;
+  if (i === t5.nextIdx) {
+    const node = t5.nodes[i];
+    node.el.classList.remove('pending', 'active-next', 'error-node');
+    node.el.classList.add('done-node');
+    node.done = true;
+    // Draw line from previous
+    if (t5.nextIdx > 0) {
+      const prev = t5.nodes[t5.nextIdx - 1];
+      const svg = document.getElementById('trail-svg');
+      const area = document.getElementById('trail-area');
+      const scaleX = area.offsetWidth / area.offsetWidth;
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line.setAttribute('x1', prev.x); line.setAttribute('y1', prev.y);
+      line.setAttribute('x2', node.x); line.setAttribute('y2', node.y);
+      line.setAttribute('stroke', 'var(--teal)');
+      line.setAttribute('stroke-width', '3');
+      line.setAttribute('stroke-linecap', 'round');
+      svg.appendChild(line);
+    }
+    t5.nextIdx++;
+    if (t5.nextIdx < t5.nodes.length) {
+      t5.nodes[t5.nextIdx].el.classList.add('active-next');
+    }
+    updateT5Status();
+    if (t5.nextIdx >= TRAIL_SEQ.length) finishT5();
+  } else {
+    t5.errors++;
+    const node = t5.nodes[i];
+    node.el.classList.add('error-node');
+    setTimeout(() => node.el.classList.remove('error-node'), 400);
+    document.getElementById('t5-errors').textContent = 'Errors: ' + t5.errors;
+    showToast('Try again — tap the highlighted circle', 'error');
+  }
+}
+
+function updateT5Status() {
+  if (t5.nextIdx < TRAIL_SEQ.length) {
+    const next = TRAIL_SEQ[t5.nextIdx];
+    const label = next.isNum ? `Number ${next.label}` : `Color dot`;
+    document.getElementById('t5-status').innerHTML = `Next: <strong>${label}</strong>`;
+  }
+}
+
+function finishT5() {
+  clearInterval(t5.timer);
+  const sec = (Date.now() - t5.startTime) / 1000;
+  let timeScore = sec < 45 ? 10 : sec < 70 ? 8 : sec < 100 ? 6 : sec < 140 ? 4 : 2;
+  const errPenalty = Math.min(t5.errors * 1, 4);
+  state.scores[4] = Math.max(0, Math.round((timeScore - errPenalty) * 10) / 10);
+  setTimeout(() => { initTask6(); showScreen('t6'); }, 500);
+}
+
+// ============================================================
+// TASK 6 — CATEGORY SORTING
+// ============================================================
+const SORT_ITEMS = [
+  { id: 'apple',  label: 'Apple',    icon: '🍎', cat: 'food' },
+  { id: 'bread',  label: 'Bread',    icon: '🍞', cat: 'food' },
+  { id: 'banana', label: 'Banana',   icon: '🍌', cat: 'food' },
+  { id: 'fish',   label: 'Fish',     icon: '🐟', cat: 'food' },
+  { id: 'hammer', label: 'Hammer',   icon: '🔨', cat: 'tool' },
+  { id: 'scissors',label:'Scissors', icon: '✂️', cat: 'tool' },
+  { id: 'key',    label: 'Key',      icon: '🔑', cat: 'tool' },
+  { id: 'pencil', label: 'Pencil',   icon: '✏️', cat: 'tool' }
+];
+
+let t6 = { selected: null, sorted: {}, correct: 0 };
+
+function initTask6() {
+  t6 = { selected: null, sorted: {}, correct: 0 };
+}
+
+function startT6() {
+  document.getElementById('t6-instruct').style.display = 'none';
+  const task = document.getElementById('t6-task');
+  task.style.display = 'flex';
+  task.style.flexDirection = 'column';
+  task.style.gap = '14px';
+  task.style.width = '100%';
+  buildSortItems();
+}
+
+function buildSortItems() {
+  const container = document.getElementById('t6-items');
+  container.innerHTML = '';
+  shuffle(SORT_ITEMS).forEach(item => {
+    const el = document.createElement('div');
+    el.className = 'sort-item';
+    el.id = 'si-' + item.id;
+    el.innerHTML = `<span style="font-size:28px;">${item.icon}</span><span class="item-label">${item.label}</span>`;
+    el.addEventListener('click', () => selectSortItem(item.id));
+    container.appendChild(el);
+  });
+}
+
+function selectSortItem(id) {
+  if (t6.sorted[id] !== undefined) return;
+  document.querySelectorAll('.sort-item').forEach(el => el.classList.remove('picked'));
+  t6.selected = id;
+  document.getElementById('si-' + id).classList.add('picked');
+}
+
+function sortTo(bin) {
+  if (!t6.selected) { showToast('Tap an item first', 'error'); return; }
+  const id = t6.selected;
+  const item = SORT_ITEMS.find(i => i.id === id);
+  const correct = item.cat === bin;
+  t6.sorted[id] = { bin, correct };
+  if (correct) t6.correct++;
+  const el = document.getElementById('si-' + id);
+  el.classList.remove('picked');
+  el.classList.add('placed');
+  el.style.borderColor = correct ? 'var(--success)' : 'var(--danger)';
+  el.style.background = correct ? 'var(--success-pale)' : 'var(--danger-pale)';
+  t6.selected = null;
+  const foodCount = Object.values(t6.sorted).filter(v => v.bin === 'food').length;
+  const toolCount = Object.values(t6.sorted).filter(v => v.bin === 'tool').length;
+  document.getElementById('bin-food-count').textContent = foodCount + ' item' + (foodCount !== 1 ? 's' : '');
+  document.getElementById('bin-tool-count').textContent = toolCount + ' item' + (toolCount !== 1 ? 's' : '');
+  if (Object.keys(t6.sorted).length >= SORT_ITEMS.length) {
+    state.scores[5] = Math.round((t6.correct / 8) * 10 * 10) / 10;
+    setTimeout(() => { initTask7(); showScreen('t7'); }, 600);
+  }
+}
+
+// ============================================================
+// TASK 7 — JUDGEMENT
+// ============================================================
+const T7_QUESTIONS = [
+  {
+    text: 'Tap the picture that shows a DANGER or RISK',
+    options: [
+      { svg: judgeSVG('fire'),    label: 'Unattended fire',   correct: true },
+      { svg: judgeSVG('safe1'),   label: 'Safe kitchen',      correct: false },
+      { svg: judgeSVG('safe2'),   label: 'Normal room',       correct: false },
+      { svg: judgeSVG('safe3'),   label: 'Outdoor walk',      correct: false }
+    ]
+  },
+  {
+    text: 'Tap the picture that shows a DANGER or RISK',
+    options: [
+      { svg: judgeSVG('safestairs'), label: 'Stairs with support',  correct: false },
+      { svg: judgeSVG('nosupport'),  label: 'Slippery stairs',      correct: true },
+      { svg: judgeSVG('ramp'),       label: 'Gentle ramp',          correct: false },
+      { svg: judgeSVG('elevator'),   label: 'Elevator',             correct: false }
+    ]
+  },
+  {
+    text: 'Tap the picture that shows a DANGER or RISK',
+    options: [
+      { svg: judgeSVG('goodmed'), label: 'Correct medicine',  correct: false },
+      { svg: judgeSVG('expired'), label: 'Expired medicine',  correct: true },
+      { svg: judgeSVG('water'),   label: 'Glass of water',    correct: false },
+      { svg: judgeSVG('fruit'),   label: 'Fresh fruit',       correct: false }
+    ]
+  }
+];
+
+function judgeSVG(type) {
+  const svgs = {
+    fire: `<svg width="100" height="90" viewBox="0 0 100 90"><rect width="100" height="90" fill="#FFF3E0"/><rect x="20" y="45" width="60" height="35" fill="#BCAAA4" rx="4"/><rect x="25" y="55" width="22" height="25" fill="#90A4AE" rx="2"/><rect x="57" y="55" width="16" height="12" rx="2" fill="#B3E5FC"/><path d="M50 44C50 44 42 34 44 24C44 24 48 30 50 28C50 28 50 18 56 14C56 14 54 24 58 26C58 26 60 20 62 22C62 22 66 34 58 44Z" fill="#FF5722"/><path d="M50 44C50 44 44 36 46 28C46 28 49 32 50 30C50 30 50 22 54 20C54 20 52 28 55 30C55 30 56 26 58 28C58 28 62 38 56 44Z" fill="#FFC107" opacity="0.8"/><circle cx="82" cy="18" r="12" fill="#FF1744" opacity="0.15"/><text x="82" y="22" text-anchor="middle" font-size="14" font-weight="700" fill="#FF1744">!</text></svg>`,
+    safe1: `<svg width="100" height="90" viewBox="0 0 100 90"><rect width="100" height="90" fill="#F1F8E9"/><rect x="15" y="30" width="70" height="50" fill="#FFCCBC" rx="4"/><rect x="15" y="30" width="70" height="12" fill="#BCAAA4" rx="4"/><rect x="25" y="50" width="20" height="30" fill="#90A4AE" rx="2"/><rect x="55" y="48" width="22" height="16" rx="2" fill="#B3E5FC" stroke="#81D4FA" stroke-width="1.5"/><circle cx="75" cy="25" r="8" fill="#66BB6A"/><path d="M71 25l3 3 6-6" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    safe2: `<svg width="100" height="90" viewBox="0 0 100 90"><rect width="100" height="90" fill="#F5F5F5"/><rect x="10" y="50" width="80" height="32" fill="#ECEFF1" stroke="#CFD8DC" stroke-width="1.5"/><path d="M10 50h80" stroke="#CFD8DC" stroke-width="2"/><rect x="18" y="55" width="28" height="22" rx="3" fill="#B3E5FC"/><rect x="54" y="60" width="28" height="14" rx="3" fill="#A5D6A7"/><circle cx="75" cy="25" r="8" fill="#66BB6A"/><path d="M71 25l3 3 6-6" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    safe3: `<svg width="100" height="90" viewBox="0 0 100 90"><rect width="100" height="90" fill="#E8F5E9"/><rect x="0" y="70" width="100" height="20" fill="#A5D6A7"/><circle cx="70" cy="22" r="14" fill="#FDD835"/><circle cx="40" cy="52" r="10" fill="#FFCCBC"/><rect x="37" y="60" width="6" height="16" rx="2" fill="#795548"/><rect x="33" y="58" width="14" height="4" rx="2" fill="#78909C"/><circle cx="75" cy="25" r="8" fill="#66BB6A" transform="translate(0,-10)"/><path d="M71 15l3 3 6-6" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    safestairs: `<svg width="100" height="90" viewBox="0 0 100 90"><rect width="100" height="90" fill="#E3F2FD"/><path d="M10 80 H30 V65 H50 V50 H70 V35 H90" fill="#90CAF9" stroke="#42A5F5" stroke-width="1.5"/><rect x="10" y="80" width="80" height="5" fill="#42A5F5"/><path d="M88 35 L88 80 M12 80 L12 75" stroke="#1565C0" stroke-width="3" stroke-linecap="round"/><path d="M88 46 L76 52" stroke="#1565C0" stroke-width="2.5" stroke-linecap="round"/><circle cx="75" cy="25" r="8" fill="#66BB6A"/><path d="M71 25l3 3 6-6" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    nosupport: `<svg width="100" height="90" viewBox="0 0 100 90"><rect width="100" height="90" fill="#FFF8E1"/><path d="M10 80 H30 V65 H50 V50 H70 V35 H90" fill="#FFCC80" stroke="#FFA726" stroke-width="1.5"/><rect x="10" y="80" width="80" height="5" fill="#FFA726"/><path d="M60 50 L55 62 L50 58" stroke="#FF1744" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="57" cy="45" r="6" fill="#FFCCBC"/><rect x="54" y="49" width="6" height="8" rx="2" fill="#90A4AE"/><circle cx="82" cy="20" r="10" fill="#FF1744" opacity="0.18"/><text x="82" y="24" text-anchor="middle" font-size="14" font-weight="900" fill="#FF1744">!</text></svg>`,
+    ramp: `<svg width="100" height="90" viewBox="0 0 100 90"><rect width="100" height="90" fill="#F3E5F5"/><path d="M10 80 L90 40" stroke="#CE93D8" stroke-width="8" stroke-linecap="round"/><rect x="10" y="79" width="80" height="5" fill="#CE93D8"/><circle cx="75" cy="25" r="8" fill="#66BB6A"/><path d="M71 25l3 3 6-6" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    elevator: `<svg width="100" height="90" viewBox="0 0 100 90"><rect width="100" height="90" fill="#E8EAF6"/><rect x="25" y="15" width="50" height="65" rx="4" fill="#C5CAE9" stroke="#7986CB" stroke-width="2"/><line x1="50" y1="15" x2="50" y2="80" stroke="#7986CB" stroke-width="1.5"/><path d="M38 38 L50 28 L62 38M38 52 L50 62 L62 52" stroke="#3F51B5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="75" cy="25" r="8" fill="#66BB6A"/><path d="M71 25l3 3 6-6" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    goodmed: `<svg width="100" height="90" viewBox="0 0 100 90"><rect width="100" height="90" fill="#E8F5E9"/><rect x="30" y="25" width="40" height="50" rx="8" fill="#A5D6A7" stroke="#66BB6A" stroke-width="2"/><rect x="30" y="38" width="40" height="5" fill="#66BB6A"/><rect x="36" y="28" width="28" height="12" rx="4" fill="#C8E6C9"/><text x="50" y="60" text-anchor="middle" font-size="10" fill="#1B5E20" font-weight="600">MEDICINE</text><circle cx="75" cy="22" r="8" fill="#66BB6A"/><path d="M71 22l3 3 6-6" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    expired: `<svg width="100" height="90" viewBox="0 0 100 90"><rect width="100" height="90" fill="#FFEBEE"/><rect x="30" y="25" width="40" height="50" rx="8" fill="#EF9A9A" stroke="#EF5350" stroke-width="2"/><rect x="30" y="38" width="40" height="5" fill="#EF5350"/><rect x="36" y="28" width="28" height="12" rx="4" fill="#FFCDD2"/><path d="M40 52 L60 72 M60 52 L40 72" stroke="#C62828" stroke-width="3" stroke-linecap="round"/><circle cx="78" cy="18" r="10" fill="#FF1744" opacity="0.18"/><text x="78" y="22" text-anchor="middle" font-size="14" font-weight="900" fill="#FF1744">!</text></svg>`,
+    water: `<svg width="100" height="90" viewBox="0 0 100 90"><rect width="100" height="90" fill="#E3F2FD"/><rect x="35" y="35" width="24" height="38" rx="4" fill="#B3E5FC" stroke="#4FC3F7" stroke-width="1.5"/><path d="M42 32 L58 32" stroke="#B0BEC5" stroke-width="2" stroke-linecap="round"/><circle cx="75" cy="22" r="8" fill="#66BB6A"/><path d="M71 22l3 3 6-6" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    fruit: `<svg width="100" height="90" viewBox="0 0 100 90"><rect width="100" height="90" fill="#F1F8E9"/><circle cx="40" cy="55" r="18" fill="#EF5350"/><path d="M40 37 L40 28 Q44 22 50 24" stroke="#66BB6A" stroke-width="2.5" stroke-linecap="round" fill="none"/><circle cx="62" cy="52" r="14" fill="#FDD835"/><path d="M62 38 L62 30" stroke="#66BB6A" stroke-width="2.5" stroke-linecap="round"/><circle cx="75" cy="22" r="8" fill="#66BB6A"/><path d="M71 22l3 3 6-6" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+  };
+  return svgs[type] || svgs.safe1;
+}
+
+let t7 = { qIdx: 0, score: 0, answered: false };
+
+function initTask7() {
+  t7 = { qIdx: 0, score: 0, answered: false };
+}
+
+function startT7() {
+  document.getElementById('t7-instruct').style.display = 'none';
+  const qs = document.getElementById('t7-questions');
+  qs.style.display = 'flex';
+  qs.style.flexDirection = 'column';
+  qs.style.gap = '16px';
+  qs.style.width = '100%';
+  renderT7Question();
+}
+
+function renderT7Question() {
+  const q = T7_QUESTIONS[t7.qIdx];
+  document.getElementById('t7-q-num').textContent = `Question ${t7.qIdx + 1} of 3`;
+  document.getElementById('t7-q-text').textContent = q.text;
+  document.getElementById('t7-next-wrap').style.display = 'none';
+  t7.answered = false;
+  const opts = document.getElementById('t7-options');
+  opts.innerHTML = '';
+  shuffle([...q.options.map((o, i) => ({ ...o, origIdx: i }))]).forEach(o => {
+    const el = document.createElement('div');
+    el.className = 'judge-opt';
+    el.innerHTML = o.svg;
+    el.addEventListener('click', () => handleT7Answer(el, o.correct, q));
+    opts.appendChild(el);
+  });
+}
+
+function handleT7Answer(el, isCorrect, q) {
+  if (t7.answered) return;
+  t7.answered = true;
+  if (isCorrect) {
+    t7.score++;
+    el.classList.add('correct-j');
+  } else {
+    el.classList.add('wrong-j');
+    document.querySelectorAll('#t7-options .judge-opt').forEach(opt => {
+      opt.classList.remove('selected');
+    });
+  }
+  // Reveal correct
+  const allOpts = document.querySelectorAll('#t7-options .judge-opt');
+  // We need to find the correct one — rebuild with data
+  document.getElementById('t7-next-wrap').style.display = 'block';
+}
+
+function nextT7() {
+  t7.qIdx++;
+  if (t7.qIdx >= T7_QUESTIONS.length) {
+    state.scores[6] = Math.round((t7.score / 3) * 10 * 10) / 10;
+    initTask8();
+    showScreen('t8');
+  } else {
+    renderT7Question();
+  }
+}
+
+// ============================================================
+// TASK 8 — DELAYED RECALL
+// ============================================================
+let t8 = { selected: new Set() };
+
+function initTask8() {
+  t8.selected = new Set();
+}
+
+function startT8() {
+  document.getElementById('t8-instruct').style.display = 'none';
+  const test = document.getElementById('t8-test');
+  test.style.display = 'flex';
+  test.style.flexDirection = 'column';
+  test.style.alignItems = 'center';
+  test.style.gap = '16px';
+  test.style.width = '100%';
+  buildRecallGrid('t8-test-grid', 't8', confirmT8);
+}
+
+function confirmT8() {
+  const correct = state.recall_targets.filter(t => t8.selected.has(t)).length;
+  state.scores[7] = Math.round((correct / 4) * 10 * 10) / 10;
+  showRecallResult('t8-test-grid', t8.selected, () => {
+    setTimeout(showResults, 800);
+  });
+}
+
+// ============================================================
+// RESULTS
+// ============================================================
+const DOMAIN_NAMES = [
+  'Attention', 'Immediate Recall', 'Visuospatial', 'Orientation',
+  'Trail Making', 'Executive Fn.', 'Judgement', 'Delayed Recall'
+];
+
+const DOMAIN_COLORS = [
+  '#3498DB', '#E74C3C', '#16A085', '#F39C12',
+  '#8E44AD', '#2ECC71', '#E67E22', '#1A7A6E'
+];
+
+function showResults() {
+  showScreen('results');
+  submitToSheets(); // Auto-send to Google Sheets
+  const total = state.scores.reduce((a, b) => a + b, 0);
+  const composite = Math.round(total * 10) / 10;
+  const pct = Math.round((composite / 80) * 100);
+
+  // Header
+  document.getElementById('res-patient-name').textContent = state.patient.name + ' · Age ' + state.patient.age;
+  document.getElementById('res-composite').textContent = composite;
+  document.getElementById('res-date').textContent =
+    state.datetime ? state.datetime.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'long', timeStyle: 'short' }) : '';
+
+  // Severity
+  let sev, sevClass, sevText;
+  if (pct >= 75) { sev = 'Normal Cognition'; sevClass = 'sev-normal'; sevText = 'Score within normal range for age group. No significant cognitive concerns identified on screening.'; }
+  else if (pct >= 50) { sev = 'Mild Cognitive Concern'; sevClass = 'sev-mild'; sevText = 'Mild difficulties noted in one or more domains. Recommend detailed neuropsychological evaluation and follow-up in 3–6 months.'; }
+  else if (pct >= 30) { sev = 'Moderate Cognitive Concern'; sevClass = 'sev-moderate'; sevText = 'Moderate cognitive difficulties detected across multiple domains. Recommend prompt full neuropsychological assessment and caregiver input (Module 2).'; }
+  else { sev = 'Severe Cognitive Concern'; sevClass = 'sev-severe'; sevText = 'Significant cognitive difficulties across domains. Urgent comprehensive assessment recommended. This tool is a screen only — full evaluation essential.'; }
+
+  document.getElementById('res-severity').innerHTML = `<div class="sev-badge ${sevClass}" style="width:100%;">${sev}<br><span style="font-size:14px;font-weight:400;margin-top:4px;display:block;">${pct}% of maximum score</span></div>`;
+
+  // Radar
+  drawRadar(state.scores);
+
+  // Domain bars
+  const barsEl = document.getElementById('res-domain-bars');
+  barsEl.innerHTML = '';
+  state.scores.forEach((s, i) => {
+    const pct = s / 10 * 100;
+    const color = DOMAIN_COLORS[i];
+    const div = document.createElement('div');
+    div.className = 'domain-row';
+    div.innerHTML = `
+      <div class="domain-label">${DOMAIN_NAMES[i]}</div>
+      <div class="domain-bar-wrap">
+        <div class="domain-bar-fill" style="width:0%;background:${color};" data-target="${pct}"></div>
+      </div>
+      <div class="domain-val">${s}</div>`;
+    barsEl.appendChild(div);
+  });
+  // Animate bars
+  setTimeout(() => {
+    document.querySelectorAll('.domain-bar-fill').forEach(b => {
+      b.style.width = b.getAttribute('data-target') + '%';
+    });
+  }, 300);
+
+  // Clinical summary
+  document.getElementById('res-interpretation').innerHTML = `
+    <p><strong>Composite Score:</strong> ${composite} / 80 (${pct}%)</p>
+    <p style="margin-top:8px;"><strong>Severity Classification:</strong> ${sev}</p>
+    <p style="margin-top:8px;">${sevText}</p>
+    <p style="margin-top:12px;"><strong>Lowest-scoring domains:</strong> ${getWeakDomains()}</p>
+    <p style="margin-top:12px;color:var(--soft);font-size:14px;">Assessment completed: ${new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })} · Assessor: ${state.patient.assessor}</p>`;
+
+  // Patient table
+  const pd = document.getElementById('res-patient-details');
+  const fields = [
+    ['Name', state.patient.name],
+    ['ID', state.patient.id],
+    ['Age', state.patient.age],
+    ['Gender', state.patient.gender],
+    ['Education', state.patient.education],
+    ['Hand', state.patient.hand],
+  ];
+  pd.innerHTML = fields.map(([k, v]) =>
+    `<div><span style="color:var(--soft);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">${k}</span><br><span style="font-weight:500;">${v}</span></div>`
+  ).join('');
+}
+
+function getWeakDomains() {
+  return state.scores
+    .map((s, i) => ({ s, n: DOMAIN_NAMES[i] }))
+    .sort((a, b) => a.s - b.s)
+    .slice(0, 3)
+    .map(x => `${x.n} (${x.s})`)
+    .join(', ');
+}
+
+function drawRadar(scores) {
+  const svg = document.getElementById('radar-svg');
+  const cx = 140, cy = 140, maxR = 110, n = 8;
+  let html = '';
+  // Grid rings
+  [0.2, 0.4, 0.6, 0.8, 1.0].forEach(r => {
+    const pts = [];
+    for (let i = 0; i < n; i++) {
+      const a = (i * 2 * Math.PI / n) - Math.PI / 2;
+      pts.push(`${cx + maxR * r * Math.cos(a)},${cy + maxR * r * Math.sin(a)}`);
+    }
+    html += `<polygon points="${pts.join(' ')}" fill="none" stroke="${r===1?'var(--border)':'var(--border)'}" stroke-width="${r===1?1.5:0.7}" opacity="0.8"/>`;
+  });
+  // Axes
+  for (let i = 0; i < n; i++) {
+    const a = (i * 2 * Math.PI / n) - Math.PI / 2;
+    html += `<line x1="${cx}" y1="${cy}" x2="${cx + maxR * Math.cos(a)}" y2="${cy + maxR * Math.sin(a)}" stroke="var(--border)" stroke-width="1"/>`;
+  }
+  // Score polygon
+  const scorePts = scores.map((s, i) => {
+    const a = (i * 2 * Math.PI / n) - Math.PI / 2;
+    const r = (s / 10) * maxR;
+    return `${cx + r * Math.cos(a)},${cy + r * Math.sin(a)}`;
+  });
+  html += `<polygon points="${scorePts.join(' ')}" fill="var(--teal)" fill-opacity="0.18" stroke="var(--teal)" stroke-width="2.5" stroke-linejoin="round"/>`;
+  // Dots
+  scores.forEach((s, i) => {
+    const a = (i * 2 * Math.PI / n) - Math.PI / 2;
+    const r = (s / 10) * maxR;
+    html += `<circle cx="${cx + r * Math.cos(a)}" cy="${cy + r * Math.sin(a)}" r="5" fill="var(--teal)" stroke="white" stroke-width="2"/>`;
+  });
+  // Labels
+  const labels = ['ATT', 'I.REC', 'VISUO', 'ORI', 'TRAIL', 'EXEC', 'JUDG', 'D.REC'];
+  scores.forEach((s, i) => {
+    const a = (i * 2 * Math.PI / n) - Math.PI / 2;
+    const lx = cx + (maxR + 22) * Math.cos(a);
+    const ly = cy + (maxR + 22) * Math.sin(a);
+    html += `<text x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="central" font-size="10" font-family="DM Sans,sans-serif" font-weight="600" fill="var(--mid)">${labels[i]}</text>`;
+  });
+  svg.innerHTML = html;
+}
+
+// ============================================================
+// GOOGLE SHEETS INTEGRATION
+// ============================================================
+// IMPORTANT: Replace the value below with your deployed
+// Google Apps Script Web App URL (see DEPLOYMENT_GUIDE.md)
+const SHEETS_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbzeby9neCT7DH6cY7gqPtHPNQ-dl0XzzBG2ixiC6konimlRpG43_iFLb-ygvAbPloIG/exec';
+
+async function submitToSheets() {
+  const ts = state.datetime ? state.datetime.toISOString() : new Date().toISOString();
+  const total = state.scores.reduce((a, b) => a + b, 0);
+  const composite = Math.round(total * 10) / 10;
+  const pct = Math.round((composite / 80) * 100);
+
+  let severity;
+  if (pct >= 75) severity = 'Normal Cognition';
+  else if (pct >= 50) severity = 'Mild Cognitive Concern';
+  else if (pct >= 30) severity = 'Moderate Cognitive Concern';
+  else severity = 'Severe Cognitive Concern';
+
+  const payload = {
+    PatientID:      state.patient.id,
+    Name:           state.patient.name,
+    Age:            state.patient.age,
+    Gender:         state.patient.gender,
+    Education:      state.patient.education,
+    Handedness:     state.patient.hand,
+    Assessor:       state.patient.assessor,
+    DateTime:       ts,
+    Attention:      state.scores[0],
+    ImmediateRecall:state.scores[1],
+    Visuospatial:   state.scores[2],
+    Orientation:    state.scores[3],
+    TrailMaking:    state.scores[4],
+    ExecutiveFn:    state.scores[5],
+    Judgement:      state.scores[6],
+    DelayedRecall:  state.scores[7],
+    CompositeScore: composite,
+    MaxScore:       80,
+    Percentage:     pct,
+    Severity:       severity
+  };
+
+  // Show submission status indicator
+  const statusEl = document.getElementById('sheets-status');
+  if (statusEl) {
+    statusEl.textContent = '⏳ Saving to database…';
+    statusEl.style.color = 'var(--mid)';
+  }
+
+  try {
+    if (!SHEETS_WEBHOOK_URL || SHEETS_WEBHOOK_URL === 'YOUR_GOOGLE_APPS_SCRIPT_URL_HERE') {
+      console.warn('Google Sheets webhook URL not configured. Skipping submission.');
+      if (statusEl) { statusEl.textContent = '⚠️ Database not configured (local mode)'; statusEl.style.color = 'var(--warn)'; }
+      return;
+    }
+    await fetch(SHEETS_WEBHOOK_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if (statusEl) { statusEl.textContent = '✅ Saved to central database'; statusEl.style.color = 'var(--success)'; }
+  } catch (err) {
+    console.error('Sheet submission failed:', err);
+    if (statusEl) { statusEl.textContent = '⚠️ Could not reach database (check connection)'; statusEl.style.color = 'var(--danger)'; }
+  }
+}
+
+function downloadData() {
+  const ts = state.datetime ? state.datetime.toISOString() : new Date().toISOString();
+  const headers = ['PatientID', 'Name', 'Age', 'Gender', 'Education', 'Hand', 'Assessor', 'DateTime',
+    ...DOMAIN_NAMES.map(d => d.replace(/[^a-zA-Z]/g, '')), 'CompositeScore', 'MaxScore', 'Percentage'];
+  const total = state.scores.reduce((a, b) => a + b, 0);
+  const vals = [
+    state.patient.id, state.patient.name, state.patient.age, state.patient.gender,
+    state.patient.education, state.patient.hand, state.patient.assessor, ts,
+    ...state.scores,
+    Math.round(total * 10) / 10, 80, Math.round((total / 80) * 100)
+  ];
+  const csv = [headers.join(','), vals.join(',')].join('\n');
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `CIBS-NVP-${state.patient.id}-${ts.slice(0, 10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function newAssessment() {
+  state.scores.fill(0);
+  state.recall_targets = [];
+  showScreen('welcome');
+}
+
+// Hand selection default
+setHand(document.querySelector('[data-hand]'), 'Right');
+</script>
+</body>
+</html>
